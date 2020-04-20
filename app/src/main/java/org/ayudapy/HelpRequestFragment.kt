@@ -1,0 +1,47 @@
+package org.ayudapy
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.databinding.DataBindingUtil
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import org.ayudapy.databinding.FragmentRequestBinding
+
+class HelpRequestFragment : BottomSheetDialogFragment() {
+
+    companion object {
+        fun newInstance(pk: Int): HelpRequestFragment {
+            val fragment = HelpRequestFragment()
+            val arguments = Bundle()
+            arguments.putInt("pk", pk)
+            fragment.arguments = arguments
+            return fragment
+        }
+    }
+
+    private var pk: Int = 0
+    private val api = ApiBuilder.build()
+    private lateinit var binding: FragmentRequestBinding
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        pk = arguments?.getInt("pk")!!
+    }
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        binding = DataBindingUtil.inflate(inflater, R.layout.fragment_request, container, false)
+        binding.requestGroup.visibility = View.INVISIBLE
+        binding.progressBar.visibility = View.VISIBLE
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        api.getHelpRequest(pk).enqueue(ApiCallback<HelpRequest>("HelpRequestFragment") {
+            binding.requestGroup.visibility = View.VISIBLE
+            binding.progressBar.visibility = View.INVISIBLE
+            binding.request = it
+        })
+    }
+}
