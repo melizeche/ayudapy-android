@@ -6,4 +6,9 @@
     <string name="name_label">Contacto</string>
     <string name="favorites_button">Mis Pendientes</string>
     <string name="completed_button">Completado</string>
+    <string name="float_button_text_pendents">Pendientes</string>
+    <string name="float_button_text_help_me">Ayudenme</string>
+    <string name="float_button_text_info">Info</string>
+    <string name="float_button_main_text">Mostrar menu</string>
+    <string name="title_my_requests">Mis Pedidos</string>
 </resources>

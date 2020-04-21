@@ -5,10 +5,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.databinding.DataBindingUtil
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import org.ayudapy.custom.RoundedBottomSheetDialogFragment
 import org.ayudapy.databinding.FragmentRequestBinding
 
-class HelpRequestFragment : BottomSheetDialogFragment() {
+class HelpRequestFragment : RoundedBottomSheetDialogFragment() {
 
     companion object {
         fun newInstance(pk: Int): HelpRequestFragment {
@@ -29,7 +29,11 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         pk = arguments?.getInt("pk")!!
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         binding = DataBindingUtil.inflate(inflater, R.layout.fragment_request, container, false)
         binding.requestGroup.visibility = View.INVISIBLE
         binding.progressBar.visibility = View.VISIBLE
@@ -43,5 +47,6 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
             binding.progressBar.visibility = View.INVISIBLE
             binding.request = it
         })
+
     }
 }

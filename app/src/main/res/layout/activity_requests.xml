@@ -1,8 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<fragment xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/map"
-    android:name="com.google.android.gms.maps.SupportMapFragment"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".HelpRequestsActivity" />
+    android:layout_height="match_parent">
+
+    <fragment
+        android:id="@+id/map"
+        android:name="com.google.android.gms.maps.SupportMapFragment"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        tools:context=".HelpRequestsActivity" />
+
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/menu_fab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center"
+        android:layout_marginBottom="20dp"
+        android:contentDescription="@string/float_button_main_text"
+        android:text="@string/float_button_main_text"
+        android:textColor="@android:color/white"
+        app:backgroundTint="@color/pinkHelp"
+        app:hoveredFocusedTranslationZ="0dp"
+        app:layout_dodgeInsetEdges="bottom"
+        app:pressedTranslationZ="0dp" />
+
+    <include layout="@layout/menu_bottom_sheet" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

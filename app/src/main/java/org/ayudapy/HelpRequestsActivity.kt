@@ -4,24 +4,33 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Looper
+import android.util.Log
+import android.view.View
+import android.widget.ImageButton
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.app.ActivityCompat.checkSelfPermission
 import com.google.android.gms.location.*
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
-import com.google.android.gms.maps.GoogleMap.OnCameraIdleListener
-import com.google.android.gms.maps.GoogleMap.OnMarkerClickListener
+import com.google.android.gms.maps.GoogleMap.*
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetBehavior.BottomSheetCallback
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+
 
 class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListener,
-    OnMarkerClickListener {
+    OnMarkerClickListener, OnCameraMoveStartedListener {
 
     private val permission = Manifest.permission.ACCESS_FINE_LOCATION
+    private lateinit var mainSheetBehavior: BottomSheetBehavior<View>
+    private lateinit var menuFab: ExtendedFloatingActionButton
+    private lateinit var helpButton: ImageButton
     private lateinit var request: LocationRequest
     private lateinit var callback: LocationCallback
     private lateinit var client: FusedLocationProviderClient
@@ -33,12 +42,55 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         setContentView(R.layout.activity_requests)
         val fragment = supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
         fragment.getMapAsync(this)
+
+        menuFab = findViewById(R.id.menu_fab)
+        helpButton = findViewById(R.id.imageButton)
+
+        mainSheetBehavior = BottomSheetBehavior.from(findViewById(R.id.menu_sheet))
+
+        menuFab.setOnClickListener {
+            mainSheetBehavior.state = BottomSheetBehavior.STATE_EXPANDED
+        }
+
+        helpButton.setOnClickListener {
+            MainMenuFragment.newInstance().show(supportFragmentManager, "request_fragment")
+        }
+
+
+        // callback for do something
+        mainSheetBehavior.addBottomSheetCallback(object : BottomSheetCallback() {
+            override fun onStateChanged(view: View, newState: Int) {
+                when (newState) {
+                    BottomSheetBehavior.STATE_HIDDEN -> {
+                        menuFab.visibility = View.VISIBLE
+                    }
+                    BottomSheetBehavior.STATE_EXPANDED -> {
+                        menuFab.visibility = View.GONE
+                    }
+                    BottomSheetBehavior.STATE_COLLAPSED -> {
+                        menuFab.visibility = View.VISIBLE
+                    }
+                    BottomSheetBehavior.STATE_DRAGGING -> {
+                    }
+                    BottomSheetBehavior.STATE_SETTLING -> {
+                    }
+                    BottomSheetBehavior.STATE_HALF_EXPANDED -> {
+                        TODO()
+                    }
+                }
+            }
+
+            override fun onSlide(view: View, v: Float) {
+                menuFab.alpha = 1 - v
+            }
+        })
     }
 
     override fun onMapReady(googleMap: GoogleMap) {
         map = googleMap
         map.setOnCameraIdleListener(this)
         map.setOnMarkerClickListener(this)
+        map.setOnCameraMoveStartedListener(this)
         setupLocationRequest()
         setUpLocationButton()
     }
@@ -69,7 +121,11 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         }
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String?>, results: IntArray) {
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<String?>,
+        results: IntArray
+    ) {
         if (requestCode == 0) {
             if (results.isNotEmpty() && results[0] == PackageManager.PERMISSION_GRANTED) {
                 setUpLocationButton()
@@ -96,5 +152,14 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         val pk = marker?.tag as Int
         HelpRequestFragment.newInstance(pk).show(supportFragmentManager, "request_fragment")
         return true
+    }
+
+
+    //TODO onCameraMoveStarted it is not being called. Add here main button animations
+    override fun onCameraMoveStarted(p0: Int) {
+        Log.d("", "onCameraMoved")
+        if (menuFab.visibility == View.GONE) {
+            menuFab.visibility = View.VISIBLE
+        }
     }
 }
