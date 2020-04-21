@@ -1,0 +1,40 @@
+package org.ayudapy
+
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
+
+class HelpItemViewModel : ViewModel() {
+    private val dao = AppDatabase.get().helpItemDao()
+
+    fun getHelpItem(pk: Int): LiveData<HelpItem?> {
+        return dao.get(pk)
+    }
+
+    fun addToFavorites(helpRequest: HelpRequest) {
+        val item = HelpItem(
+            helpRequest.id,
+            helpRequest.title,
+            helpRequest.message,
+            helpRequest.name,
+            helpRequest.phone,
+            helpRequest.address,
+            helpRequest.city,
+            helpRequest.location.coordinates[0],
+            helpRequest.location.coordinates[1],
+            helpRequest.active,
+            helpRequest.added,
+            false
+        )
+        viewModelScope.launch {
+            dao.insert(item)
+        }
+    }
+
+    fun removeFromFavorites(helpItem: HelpItem) {
+        viewModelScope.launch {
+            dao.delete(helpItem)
+        }
+    }
+}
