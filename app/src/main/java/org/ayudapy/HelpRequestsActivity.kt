@@ -121,11 +121,9 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         }
     }
 
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<String?>,
-        results: IntArray
-    ) {
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String?>, results: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, results)
         if (requestCode == 0) {
             if (results.isNotEmpty() && results[0] == PackageManager.PERMISSION_GRANTED) {
                 setUpLocationButton()
