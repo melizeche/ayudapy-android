@@ -9,9 +9,12 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import android.widget.Button
 import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import org.ayudapy.databinding.FragmentRequestBinding
@@ -39,6 +42,9 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
     private lateinit var binding: FragmentRequestBinding
     private val permission = Manifest.permission.CALL_PHONE
 
+    private val model: HelpItemViewModel by viewModels()
+    private var helpItem: HelpItem? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         pk = arguments?.getInt("pk")!!
@@ -56,6 +62,13 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
             checkCall()
         }
         binding.addressButton.setOnClickListener { getDirections() }
+        binding.favoritesButton.setOnClickListener {
+            if (helpItem == null) {
+                model.addToFavorites(binding.request!!)
+            } else {
+                model.removeFromFavorites(helpItem!!)
+            }
+        }
         return binding.root
     }
 
@@ -65,6 +78,12 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
             binding.requestGroup.visibility = View.VISIBLE
             binding.progressBar.visibility = View.INVISIBLE
             binding.request = it
+        })
+        model.getHelpItem(pk).observe(viewLifecycleOwner, Observer {
+            helpItem = it
+            val id = if (it != null) R.drawable.ic_fav_remove else R.drawable.ic_fav_add
+            val drawable = ContextCompat.getDrawable(requireContext(), id)
+            binding.favoritesButton.setCompoundDrawablesWithIntrinsicBounds(null, drawable, null, null)
         })
     }
     private fun getDirections(){

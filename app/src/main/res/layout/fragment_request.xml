@@ -19,7 +19,7 @@
 
             <TextView
                 android:id="@+id/added_view"
-                style="@style/TextAppearance.MaterialComponents.Caption"
+                style="?textAppearanceCaption"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="32dp"
@@ -118,11 +118,17 @@
 
             <Button
                 android:id="@+id/favorites_button"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="32dp"
+                android:layout_marginLeft="32dp"
                 android:layout_marginTop="32dp"
                 android:layout_marginBottom="32dp"
+                android:drawableTop="@drawable/ic_fav_remove"
                 android:text="@string/favorites_button"
+                android:textAllCaps="true"
+                android:textAppearance="?textAppearanceCaption"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toStartOf="@+id/completed_button"
                 app:layout_constraintHorizontal_bias="0.5"
@@ -133,6 +139,8 @@
                 android:id="@+id/completed_button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="32dp"
+                android:layout_marginRight="32dp"
                 android:text="@string/completed_button"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_bias="0.5"
@@ -144,7 +152,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:visibility="visible"
-                app:constraint_referenced_ids="added_view,title_view,message_view,address_label,address_view,address_button,name_label,name_view,phone_button,favorites_button,completed_button" />
+                app:constraint_referenced_ids="added_view,title_view,message_view,address_label,address_view,
+                    address_button,name_label,name_view,phone_button,favorites_button,completed_button" />
 
             <ProgressBar
                 android:id="@+id/progressBar"
