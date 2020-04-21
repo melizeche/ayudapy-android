@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">AyudaPy</string>
-    <string name="title_activity_maps">Map</string>
     <string name="address_label">Dirección</string>
     <string name="address_button">Cómo Llegar</string>
     <string name="name_label">Contacto</string>
