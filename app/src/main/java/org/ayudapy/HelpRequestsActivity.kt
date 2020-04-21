@@ -70,6 +70,7 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String?>, results: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, results)
         if (requestCode == 0) {
             if (results.isNotEmpty() && results[0] == PackageManager.PERMISSION_GRANTED) {
                 setUpLocationButton()
@@ -94,7 +95,8 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
 
     override fun onMarkerClick(marker: Marker?): Boolean {
         val pk = marker?.tag as Int
-        HelpRequestFragment.newInstance(pk).show(supportFragmentManager, "request_fragment")
+
+        HelpRequestFragment.newInstance(pk,marker.position).show(supportFragmentManager, "request_fragment")
         return true
     }
 }
