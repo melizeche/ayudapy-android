@@ -42,7 +42,7 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         binding.progressBar.visibility = View.VISIBLE
         binding.favoritesButton.setOnClickListener {
             if (helpItem == null) {
-                model.addToFavorites(binding.request)
+                model.addToFavorites(binding.request!!)
             } else {
                 model.removeFromFavorites(helpItem!!)
             }
