@@ -23,13 +23,18 @@ class DataMapper {
 
 
         private fun formatDate(added: String): String {
-            val timestamp = SimpleDateFormat(
+            val formatAdded = SimpleDateFormat(
                 "yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX",
                 Locale("es", "ES")
-            ).parse(added).time
+            )
 
-            val format = SimpleDateFormat("'Publicado el' dd 'de' MM 'de' yyyy 'a las' HH:mm");
-            return format.format(timestamp)
+            val timestamp = formatAdded.parse(added)?.time
+
+            val formatOutput = SimpleDateFormat(
+                "'Publicado el' dd 'de' MMMM 'de' yyyy 'a las' HH:mm",
+                Locale("es", "ES")
+            );
+            return formatOutput.format(timestamp)
         }
 
     }

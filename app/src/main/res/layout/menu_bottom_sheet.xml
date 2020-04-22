@@ -33,7 +33,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="80dp"
                 android:layout_marginTop="16dp"
-                android:layout_marginEnd="24dp"
+                android:layout_marginEnd="40dp"
                 android:backgroundTint="@android:color/white"
                 android:clickable="true"
                 android:focusable="true"
@@ -49,7 +49,7 @@
                 android:id="@+id/info_fab"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
+                android:layout_marginStart="40dp"
                 android:layout_marginTop="16dp"
                 android:layout_marginEnd="80dp"
                 android:backgroundTint="@android:color/white"
@@ -66,12 +66,12 @@
 
             <TextView
                 android:id="@+id/textView3"
+                style="@style/CustomTextView2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="16dp"
                 android:text="@string/float_button_text_info"
-                android:textAllCaps="true"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="@+id/info_fab"
                 app:layout_constraintStart_toStartOf="@+id/info_fab"
@@ -79,12 +79,12 @@
 
             <TextView
                 android:id="@+id/tvInfo"
+                style="@style/CustomTextView2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="16dp"
                 android:text="@string/float_button_text_pending"
-                android:textAllCaps="true"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="@+id/my_pending_fab"
                 app:layout_constraintStart_toStartOf="@+id/my_pending_fab"
@@ -93,10 +93,10 @@
 
         <TextView
             android:id="@+id/textView2"
+            style="@style/CustomTextView2"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/float_button_text_help_me"
-            android:textAllCaps="true"
             android:textColor="@android:color/holo_red_dark"
             app:layout_constraintBottom_toBottomOf="@+id/constraintLayout"
             app:layout_constraintEnd_toEndOf="@+id/helpMeImageButton"
@@ -109,10 +109,10 @@
             android:layout_height="80dp"
             android:layout_marginTop="8dp"
             android:background="@drawable/ic_addayuda"
+            android:contentDescription="TODO"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            android:contentDescription="TODO" />
+            app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.core.widget.NestedScrollView>

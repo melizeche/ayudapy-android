@@ -13,7 +13,7 @@ import org.ayudapy.R
  */
 open class RoundedBottomSheetDialogFragment : BottomSheetDialogFragment() {
 
-    override fun getTheme(): Int = R.style.BottomSheetDialog
+    override fun getTheme(): Int = R.style.CustomBottomSheetDialogTheme
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog = BottomSheetDialog(requireContext(), theme)
 
