@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.os.Looper
 import android.util.Log
 import android.view.View
-import android.widget.ImageButton
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -24,8 +23,8 @@ import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetBehavior.BottomSheetCallback
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-import com.google.android.material.floatingactionbutton.FloatingActionButton
+import kotlinx.android.synthetic.main.activity_requests.*
+import kotlinx.android.synthetic.main.menu_bottom_sheet.*
 
 
 class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListener,
@@ -33,10 +32,6 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
 
     private val permission = Manifest.permission.ACCESS_FINE_LOCATION
     private lateinit var mainSheetBehavior: BottomSheetBehavior<View>
-    private lateinit var menuFab: ExtendedFloatingActionButton
-    private lateinit var infoFab: FloatingActionButton
-    private lateinit var myPendingFab: FloatingActionButton
-    private lateinit var helpButton: ImageButton
     private lateinit var request: LocationRequest
     private lateinit var callback: LocationCallback
     private lateinit var client: FusedLocationProviderClient
@@ -49,43 +44,36 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         val fragment = supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
         fragment.getMapAsync(this)
 
-        menuFab = findViewById(R.id.menu_fab)
-        infoFab = findViewById(R.id.info_fab)
-        myPendingFab = findViewById(R.id.my_pending_fab)
+        mainSheetBehavior = BottomSheetBehavior.from(menu_sheet)
 
-        helpButton = findViewById(R.id.helpMeImageButton)
-
-        mainSheetBehavior = BottomSheetBehavior.from(findViewById(R.id.menu_sheet))
-
-        menuFab.setOnClickListener {
+        menu_fab.setOnClickListener {
             mainSheetBehavior.state = BottomSheetBehavior.STATE_EXPANDED
         }
 
-        infoFab.setOnClickListener {
+        info_fab.setOnClickListener {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ayudapy.org/")))
         }
 
-        myPendingFab.setOnClickListener {
+        my_pending_fab.setOnClickListener {
             MyHelpRequestsFragment.newInstance().show(supportFragmentManager, "request_fragment")
         }
 
-        helpButton.setOnClickListener {
+        help_me_button.setOnClickListener {
             Toast.makeText(this, "HelpRequest Form!", Toast.LENGTH_SHORT).show()
         }
-
 
         // callback for do something
         mainSheetBehavior.addBottomSheetCallback(object : BottomSheetCallback() {
             override fun onStateChanged(view: View, newState: Int) {
                 when (newState) {
                     BottomSheetBehavior.STATE_HIDDEN -> {
-                        menuFab.visibility = View.VISIBLE
+                        menu_fab.visibility = View.VISIBLE
                     }
                     BottomSheetBehavior.STATE_EXPANDED -> {
-                        menuFab.visibility = View.GONE
+                        menu_fab.visibility = View.GONE
                     }
                     BottomSheetBehavior.STATE_COLLAPSED -> {
-                        menuFab.visibility = View.VISIBLE
+                        menu_fab.visibility = View.VISIBLE
                     }
                     BottomSheetBehavior.STATE_DRAGGING -> {
                     }
@@ -98,7 +86,7 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
             }
 
             override fun onSlide(view: View, v: Float) {
-                menuFab.alpha = 1 - v //fade menuFab animation
+                menu_fab.alpha = 1 - v //fade menuFab animation
             }
         })
     }
@@ -177,8 +165,8 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
     //TODO onCameraMoveStarted it is not being called. Add here main button animations
     override fun onCameraMoveStarted(p0: Int) {
         Log.d("", "onCameraMoved")
-        if (menuFab.visibility == View.GONE) {
-            menuFab.visibility = View.VISIBLE
+        if (menu_fab.visibility == View.GONE) {
+            menu_fab.visibility = View.VISIBLE
         }
     }
 }

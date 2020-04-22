@@ -99,12 +99,12 @@
             android:text="@string/float_button_text_help_me"
             android:textColor="@android:color/holo_red_dark"
             app:layout_constraintBottom_toBottomOf="@+id/constraintLayout"
-            app:layout_constraintEnd_toEndOf="@+id/helpMeImageButton"
-            app:layout_constraintStart_toStartOf="@+id/helpMeImageButton"
-            app:layout_constraintTop_toBottomOf="@+id/helpMeImageButton" />
+            app:layout_constraintEnd_toEndOf="@+id/help_me_button"
+            app:layout_constraintStart_toStartOf="@+id/help_me_button"
+            app:layout_constraintTop_toBottomOf="@+id/help_me_button" />
 
         <ImageButton
-            android:id="@+id/helpMeImageButton"
+            android:id="@+id/help_me_button"
             android:layout_width="80dp"
             android:layout_height="80dp"
             android:layout_marginTop="8dp"
