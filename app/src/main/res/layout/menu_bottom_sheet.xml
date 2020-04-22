@@ -28,7 +28,7 @@
             app:layout_constraintTop_toTopOf="parent">
 
             <com.google.android.material.floatingactionbutton.FloatingActionButton
-                android:id="@+id/floatingActionButton5"
+                android:id="@+id/my_pending_fab"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="80dp"
@@ -37,16 +37,16 @@
                 android:backgroundTint="@android:color/white"
                 android:clickable="true"
                 android:focusable="true"
-                android:src="@drawable/ic_info"
+                android:src="@drawable/ic_favorite"
                 app:backgroundTint="@android:color/holo_purple"
                 app:borderWidth="1dp"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@+id/floatingActionButton2"
+                app:layout_constraintStart_toEndOf="@+id/info_fab"
                 app:layout_constraintTop_toTopOf="parent"
                 app:tint="@android:color/holo_purple" />
 
             <com.google.android.material.floatingactionbutton.FloatingActionButton
-                android:id="@+id/floatingActionButton2"
+                android:id="@+id/info_fab"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="24dp"
@@ -55,11 +55,11 @@
                 android:backgroundTint="@android:color/white"
                 android:clickable="true"
                 android:focusable="true"
-                android:src="@drawable/ic_favorite"
+                android:src="@drawable/ic_info"
                 app:backgroundTint="@android:color/holo_purple"
                 app:borderWidth="1dp"
-                app:layout_constraintEnd_toStartOf="@+id/floatingActionButton5"
-                app:layout_constraintStart_toEndOf="@+id/floatingActionButton5"
+                app:layout_constraintEnd_toStartOf="@+id/my_pending_fab"
+                app:layout_constraintStart_toEndOf="@+id/my_pending_fab"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:tint="@android:color/holo_purple" />
@@ -70,12 +70,12 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="16dp"
-                android:text="@string/float_button_text_pendents"
+                android:text="@string/float_button_text_info"
                 android:textAllCaps="true"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="@+id/floatingActionButton2"
-                app:layout_constraintStart_toStartOf="@+id/floatingActionButton2"
-                app:layout_constraintTop_toBottomOf="@+id/floatingActionButton2" />
+                app:layout_constraintEnd_toEndOf="@+id/info_fab"
+                app:layout_constraintStart_toStartOf="@+id/info_fab"
+                app:layout_constraintTop_toBottomOf="@+id/info_fab" />
 
             <TextView
                 android:id="@+id/tvInfo"
@@ -83,12 +83,12 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="16dp"
-                android:text="@string/float_button_text_info"
+                android:text="@string/float_button_text_pending"
                 android:textAllCaps="true"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="@+id/floatingActionButton5"
-                app:layout_constraintStart_toStartOf="@+id/floatingActionButton5"
-                app:layout_constraintTop_toBottomOf="@+id/floatingActionButton5" />
+                app:layout_constraintEnd_toEndOf="@+id/my_pending_fab"
+                app:layout_constraintStart_toStartOf="@+id/my_pending_fab"
+                app:layout_constraintTop_toBottomOf="@+id/my_pending_fab" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <TextView
@@ -99,12 +99,12 @@
             android:textAllCaps="true"
             android:textColor="@android:color/holo_red_dark"
             app:layout_constraintBottom_toBottomOf="@+id/constraintLayout"
-            app:layout_constraintEnd_toEndOf="@+id/imageButton"
-            app:layout_constraintStart_toStartOf="@+id/imageButton"
-            app:layout_constraintTop_toBottomOf="@+id/imageButton" />
+            app:layout_constraintEnd_toEndOf="@+id/helpMeImageButton"
+            app:layout_constraintStart_toStartOf="@+id/helpMeImageButton"
+            app:layout_constraintTop_toBottomOf="@+id/helpMeImageButton" />
 
         <ImageButton
-            android:id="@+id/imageButton"
+            android:id="@+id/helpMeImageButton"
             android:layout_width="80dp"
             android:layout_height="80dp"
             android:layout_marginTop="8dp"

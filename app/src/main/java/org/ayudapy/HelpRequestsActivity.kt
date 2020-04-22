@@ -1,12 +1,15 @@
 package org.ayudapy
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
 import android.util.Log
 import android.view.View
 import android.widget.ImageButton
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.app.ActivityCompat.checkSelfPermission
@@ -22,6 +25,7 @@ import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetBehavior.BottomSheetCallback
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 
 class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListener,
@@ -30,6 +34,8 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
     private val permission = Manifest.permission.ACCESS_FINE_LOCATION
     private lateinit var mainSheetBehavior: BottomSheetBehavior<View>
     private lateinit var menuFab: ExtendedFloatingActionButton
+    private lateinit var infoFab: FloatingActionButton
+    private lateinit var myPendingFab: FloatingActionButton
     private lateinit var helpButton: ImageButton
     private lateinit var request: LocationRequest
     private lateinit var callback: LocationCallback
@@ -44,7 +50,10 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         fragment.getMapAsync(this)
 
         menuFab = findViewById(R.id.menu_fab)
-        helpButton = findViewById(R.id.imageButton)
+        infoFab = findViewById(R.id.info_fab)
+        myPendingFab = findViewById(R.id.my_pending_fab)
+
+        helpButton = findViewById(R.id.helpMeImageButton)
 
         mainSheetBehavior = BottomSheetBehavior.from(findViewById(R.id.menu_sheet))
 
@@ -52,8 +61,16 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
             mainSheetBehavior.state = BottomSheetBehavior.STATE_EXPANDED
         }
 
+        infoFab.setOnClickListener {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ayudapy.org/")))
+        }
+
+        myPendingFab.setOnClickListener {
+            MyHelpRequestsFragment.newInstance().show(supportFragmentManager, "request_fragment")
+        }
+
         helpButton.setOnClickListener {
-            MainMenuFragment.newInstance().show(supportFragmentManager, "request_fragment")
+            Toast.makeText(this, "HelpRequest Form!", Toast.LENGTH_SHORT).show()
         }
 
 
@@ -81,7 +98,7 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
             }
 
             override fun onSlide(view: View, v: Float) {
-                menuFab.alpha = 1 - v
+                menuFab.alpha = 1 - v //fade menuFab animation
             }
         })
     }
@@ -122,7 +139,11 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
     }
 
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String?>, results: IntArray) {
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<String?>,
+        results: IntArray
+    ) {
         super.onRequestPermissionsResult(requestCode, permissions, results)
         if (requestCode == 0) {
             if (results.isNotEmpty() && results[0] == PackageManager.PERMISSION_GRANTED) {

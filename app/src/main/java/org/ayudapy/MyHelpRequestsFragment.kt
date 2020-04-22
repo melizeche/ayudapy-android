@@ -6,11 +6,11 @@ import android.view.View
 import android.view.ViewGroup
 import org.ayudapy.custom.RoundedBottomSheetDialogFragment
 
-class MainMenuFragment : RoundedBottomSheetDialogFragment() {
+class MyHelpRequestsFragment : RoundedBottomSheetDialogFragment() {
 
     companion object {
-        fun newInstance(): MainMenuFragment {
-            val fragment = MainMenuFragment()
+        fun newInstance(): MyHelpRequestsFragment {
+            val fragment = MyHelpRequestsFragment()
             val arguments = Bundle()
 //            arguments.putInt("pk", pk)
             fragment.arguments = arguments
