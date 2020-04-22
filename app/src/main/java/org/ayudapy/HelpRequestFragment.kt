@@ -58,7 +58,7 @@ class HelpRequestFragment : RoundedBottomSheetDialogFragment() {
         api.getHelpRequest(pk).enqueue(ApiCallback<HelpRequest>("HelpRequestFragment") {
             binding.requestGroup.visibility = View.VISIBLE
             binding.progressBar.visibility = View.INVISIBLE
-            binding.request = it
+            binding.request = DataMapper.getHelpRequestFormattedFromSchema(it)
         })
 
         model.getHelpItem(pk).observe(viewLifecycleOwner, Observer {
@@ -74,4 +74,5 @@ class HelpRequestFragment : RoundedBottomSheetDialogFragment() {
             )
         })
     }
+
 }
