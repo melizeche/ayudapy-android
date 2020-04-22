@@ -1,7 +1,6 @@
 package org.ayudapy
 
 import android.Manifest
-import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -10,11 +9,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
-import android.widget.Button
+import androidx.core.content.ContextCompat.checkSelfPermission
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
-import com.google.android.gms.maps.model.LatLng
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import org.ayudapy.databinding.FragmentRequestBinding
 
@@ -22,21 +20,16 @@ import org.ayudapy.databinding.FragmentRequestBinding
 class HelpRequestFragment : BottomSheetDialogFragment() {
 
     companion object {
-        fun newInstance(pk: Int, position: LatLng): HelpRequestFragment {
+        fun newInstance(pk: Int): HelpRequestFragment {
             val fragment = HelpRequestFragment()
             val arguments = Bundle()
             arguments.putInt("pk", pk)
-            arguments.putDouble("lat",position.latitude)
-            arguments.putDouble("lon",position.longitude)
             fragment.arguments = arguments
             return fragment
         }
     }
 
     private var pk: Int = 0
-    private var lat:Double = 0.0
-    private var lon:Double = 0.0
-    private var number:String =""
     private val api = ApiBuilder.build()
     private lateinit var binding: FragmentRequestBinding
     private val permission = Manifest.permission.CALL_PHONE
@@ -47,19 +40,13 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         pk = arguments?.getInt("pk")!!
-        lat = arguments?.getDouble("lat")!!
-        lon = arguments?.getDouble("lon")!!
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         binding = DataBindingUtil.inflate(inflater, R.layout.fragment_request, container, false)
         binding.requestGroup.visibility = View.INVISIBLE
         binding.progressBar.visibility = View.VISIBLE
-        binding.phoneButton.setOnClickListener { v->
-            val b = v as Button
-            this.number = b.text.toString()
-            checkCall()
-        }
+        binding.phoneButton.setOnClickListener { checkCallPermission() }
         binding.addressButton.setOnClickListener { getDirections() }
         binding.favoritesButton.setOnClickListener {
             if (helpItem == null) {
@@ -85,20 +72,24 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
             binding.favoritesButton.setCompoundDrawablesWithIntrinsicBounds(null, drawable, null, null)
         })
     }
-    private fun getDirections(){
-        val intent = Intent(Intent.ACTION_VIEW,Uri.parse("https://www.google.com/maps/dir/?api=1&destination=$lat,$lon"))
-        intent.component = ComponentName("com.google.android.apps.maps","com.google.android.maps.MapsActivity")
+
+    private fun getDirections() {
+        val lat = binding.request!!.location.coordinates[1]
+        val lon = binding.request!!.location.coordinates[0]
+        val url = "https://www.google.com/maps/dir/?api=1&destination=$lat,$lon"
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
         startActivity(intent)
     }
-    private fun checkCall(){
-        if (PackageManager.PERMISSION_GRANTED == context?.let { ContextCompat.checkSelfPermission(it,permission) }) {
+
+    private fun checkCallPermission() {
+        if (PackageManager.PERMISSION_GRANTED == checkSelfPermission(requireContext(), permission)) {
             callPhone()
         } else {
             requestPermissions(arrayOf(permission), 0)
-            }
+        }
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int,permissions: Array<String>, grantResults: IntArray) {
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         if (requestCode == 0) {
             if ((grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED)) {
                 callPhone()
@@ -107,7 +98,8 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         }
     }
 
-    private fun callPhone(){
+    private fun callPhone() {
+        val number = binding.request!!.phone
         val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel: $number"))
         startActivity(intent)
     }

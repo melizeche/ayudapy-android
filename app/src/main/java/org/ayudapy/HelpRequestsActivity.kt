@@ -18,8 +18,7 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
 
-class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListener,
-    OnMarkerClickListener {
+class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListener, OnMarkerClickListener {
 
     private val permission = Manifest.permission.ACCESS_FINE_LOCATION
     private lateinit var request: LocationRequest
@@ -95,8 +94,7 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
 
     override fun onMarkerClick(marker: Marker?): Boolean {
         val pk = marker?.tag as Int
-
-        HelpRequestFragment.newInstance(pk,marker.position).show(supportFragmentManager, "request_fragment")
+        HelpRequestFragment.newInstance(pk).show(supportFragmentManager, "request_fragment")
         return true
     }
 }
