@@ -6,7 +6,7 @@
 
         <variable
             name="request"
-            type="org.ayudapy.HelpRequest" />
+            type="org.ayudapy.api.HelpRequest" />
     </data>
 
     <androidx.core.widget.NestedScrollView

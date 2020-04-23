@@ -1,4 +1,4 @@
-package org.ayudapy
+package org.ayudapy.ui
 
 import android.Manifest
 import android.content.Intent
@@ -14,7 +14,12 @@ import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import org.ayudapy.R
+import org.ayudapy.api.ApiBuilder
+import org.ayudapy.api.ApiCallback
+import org.ayudapy.api.HelpRequest
 import org.ayudapy.databinding.FragmentRequestBinding
+import org.ayudapy.db.HelpItem
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -44,7 +49,8 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        binding = DataBindingUtil.inflate(inflater, R.layout.fragment_request, container, false)
+        binding = DataBindingUtil.inflate(inflater,
+            R.layout.fragment_request, container, false)
         binding.requestGroup.visibility = View.INVISIBLE
         binding.progressBar.visibility = View.VISIBLE
         binding.phoneButton.setOnClickListener { checkCallPermission() }

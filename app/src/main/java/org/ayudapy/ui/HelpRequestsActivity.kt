@@ -1,4 +1,4 @@
-package org.ayudapy
+package org.ayudapy.ui
 
 import android.Manifest
 import android.content.Intent
@@ -22,6 +22,10 @@ import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
 import kotlinx.android.synthetic.main.activity_requests.*
 import kotlinx.android.synthetic.main.menu_buttons.*
+import org.ayudapy.R
+import org.ayudapy.api.ApiBuilder
+import org.ayudapy.api.ApiCallback
+import org.ayudapy.api.HelpRequests
 
 
 class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListener, OnMarkerClickListener,

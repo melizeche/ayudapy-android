@@ -1,9 +1,12 @@
-package org.ayudapy
+package org.ayudapy.ui
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
+import org.ayudapy.api.HelpRequest
+import org.ayudapy.db.AppDatabase
+import org.ayudapy.db.HelpItem
 
 class HelpItemViewModel : ViewModel() {
     private val dao = AppDatabase.get().helpItemDao()
