@@ -49,15 +49,14 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        binding = DataBindingUtil.inflate(inflater,
-            R.layout.fragment_request, container, false)
-        binding.requestGroup.visibility = View.INVISIBLE
+        binding = DataBindingUtil.inflate(inflater, R.layout.fragment_request, container, false)
+        binding.helpRequestGroup.visibility = View.INVISIBLE
         binding.progressBar.visibility = View.VISIBLE
         binding.phoneButton.setOnClickListener { checkCallPermission() }
         binding.addressButton.setOnClickListener { getDirections() }
         binding.favoritesButton.setOnClickListener {
             if (helpItem == null) {
-                model.addToFavorites(binding.request!!)
+                model.addToFavorites(binding.helpRequest!!)
             } else {
                 model.removeFromFavorites(helpItem!!)
             }
@@ -67,15 +66,15 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        api.getHelpRequest(pk).enqueue(ApiCallback<HelpRequest>("HelpRequestFragment") {
-            formatDate(it)
-            binding.requestGroup.visibility = View.VISIBLE
+        api.getHelpRequest(pk).enqueue(ApiCallback<HelpRequest>("HelpRequestFragment") { request ->
+            formatDate(request)
+            binding.helpRequestGroup.visibility = View.VISIBLE
             binding.progressBar.visibility = View.INVISIBLE
-            binding.request = it
+            binding.helpRequest = request
         })
-        model.getHelpItem(pk).observe(viewLifecycleOwner, Observer {
-            helpItem = it
-            val id = if (it != null) R.drawable.ic_fav_remove else R.drawable.ic_fav_add
+        model.getHelpItem(pk).observe(viewLifecycleOwner, Observer { item ->
+            helpItem = item
+            val id = if (item != null) R.drawable.ic_fav_remove else R.drawable.ic_fav_add
             val drawable = ContextCompat.getDrawable(requireContext(), id)
             binding.favoritesButton.setCompoundDrawablesWithIntrinsicBounds(null, drawable, null, null)
         })
@@ -89,8 +88,8 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
     }
 
     private fun getDirections() {
-        val lat = binding.request!!.location.coordinates[1]
-        val lon = binding.request!!.location.coordinates[0]
+        val lat = binding.helpRequest!!.location.coordinates[1]
+        val lon = binding.helpRequest!!.location.coordinates[0]
         val url = "https://www.google.com/maps/dir/?api=1&destination=$lat,$lon"
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
         startActivity(intent)
@@ -114,7 +113,7 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
     }
 
     private fun callPhone() {
-        val number = binding.request!!.phone
+        val number = binding.helpRequest!!.phone
         val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel: $number"))
         startActivity(intent)
     }

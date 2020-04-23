@@ -5,7 +5,7 @@
     <data>
 
         <variable
-            name="request"
+            name="helpRequest"
             type="org.ayudapy.api.HelpRequest" />
     </data>
 
@@ -32,7 +32,7 @@
                 android:layout_marginStart="32dp"
                 android:layout_marginTop="32dp"
                 android:layout_marginEnd="32dp"
-                android:text="@{request.added}"
+                android:text="@{helpRequest.added}"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/view" />
@@ -43,7 +43,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="@{request.title}"
+                android:text="@{helpRequest.title}"
                 android:textColor="@color/pink"
                 app:layout_constraintEnd_toEndOf="@+id/added_view"
                 app:layout_constraintStart_toStartOf="@+id/added_view"
@@ -55,7 +55,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="@{request.message}"
+                android:text="@{helpRequest.message}"
                 app:layout_constraintEnd_toEndOf="@+id/title_view"
                 app:layout_constraintStart_toStartOf="@+id/title_view"
                 app:layout_constraintTop_toBottomOf="@+id/title_view" />
@@ -78,7 +78,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="@{request.address}"
+                android:text="@{helpRequest.address}"
                 app:layout_constraintEnd_toEndOf="@+id/address_label"
                 app:layout_constraintStart_toStartOf="@+id/address_label"
                 app:layout_constraintTop_toBottomOf="@+id/address_label" />
@@ -112,7 +112,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="@{request.name}"
+                android:text="@{helpRequest.name}"
                 app:layout_constraintEnd_toEndOf="@+id/name_label"
                 app:layout_constraintStart_toStartOf="@+id/name_label"
                 app:layout_constraintTop_toBottomOf="@+id/name_label" />
@@ -123,7 +123,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="@{request.phone}"
+                android:text="@{helpRequest.phone}"
                 app:layout_constraintEnd_toEndOf="@+id/name_view"
                 app:layout_constraintStart_toStartOf="@+id/name_view"
                 app:layout_constraintTop_toBottomOf="@+id/name_view" />
@@ -159,7 +159,7 @@
                 app:layout_constraintTop_toTopOf="@+id/favorites_button" />
 
             <androidx.constraintlayout.widget.Group
-                android:id="@+id/request_group"
+                android:id="@+id/helpRequest_group"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:visibility="visible"
