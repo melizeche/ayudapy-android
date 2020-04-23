@@ -8,12 +8,12 @@ import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
-import org.ayudapy.custom.RoundedBottomSheetDialogFragment
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import org.ayudapy.databinding.FragmentRequestBinding
 import java.text.SimpleDateFormat
 import java.util.*
 
-class HelpRequestFragment : RoundedBottomSheetDialogFragment() {
+class HelpRequestFragment : BottomSheetDialogFragment() {
 
     companion object {
         fun newInstance(pk: Int): HelpRequestFragment {
@@ -68,7 +68,8 @@ class HelpRequestFragment : RoundedBottomSheetDialogFragment() {
             helpItem = it
             val id = if (it != null) R.drawable.ic_fav_remove else R.drawable.ic_fav_add
             val drawable = ContextCompat.getDrawable(requireContext(), id)
-            binding.favoritesButton.text = if (it != null) getString(R.string.favorites_button_remove) else getString(R.string.favorites_button)
+            binding.favoritesButton.text =
+                if (it != null) getString(R.string.favorites_button_remove) else getString(R.string.favorites_button)
             binding.favoritesButton.setCompoundDrawablesWithIntrinsicBounds(
                 null,
                 drawable,

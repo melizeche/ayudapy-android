@@ -6,27 +6,23 @@
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
+        <item name="bottomSheetDialogTheme">@style/CustomBottomSheetDialog</item>
     </style>
 
-<!--    Bottom sheet dialog-->
+    <style name="CustomBottomSheetDialog" parent="@style/ThemeOverlay.MaterialComponents.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/CustomBottomSheet</item>
+    </style>
+
     <style name="CustomBottomSheet" parent="Widget.MaterialComponents.BottomSheet.Modal">
         <item name="shapeAppearance">@style/BottomSheetShapeAppearance</item>
     </style>
 
     <style name="BottomSheetShapeAppearance" parent="ShapeAppearance.MaterialComponents.LargeComponent">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSizeTopLeft">12dp</item>
-        <item name="cornerSizeTopRight">12dp</item>
+        <item name="cornerSizeTopLeft">16dp</item>
+        <item name="cornerSizeTopRight">16dp</item>
     </style>
 
-    <style name="BaseBottomSheetDialog" parent="@style/ThemeOverlay.MaterialComponents.BottomSheetDialog">
-        <item name="android:windowIsFloating">false</item>
-        <item name="bottomSheetStyle">@style/CustomBottomSheet</item>
-    </style>
-
-    <style name="CustomBottomSheetDialogTheme" parent="BaseBottomSheetDialog"/>
-
-<!--    Buttons style-->
     <style name="CustomButton" parent="@android:style/Widget.Button">
         <item name="android:paddingTop">15dp</item>
         <item name="android:paddingBottom">15dp</item>
@@ -37,7 +33,6 @@
         <item name="android:background">@drawable/complete_rounded_button</item>
     </style>
 
-<!--    Texts-->
     <style name="CustomTextView" parent="@style/TextAppearance.MaterialComponents.Caption">
         <item name="android:textSize">15sp</item>
     </style>
@@ -45,6 +40,5 @@
     <style name="CustomTextView2" parent="CustomTextView">
         <item name="android:textAllCaps">true</item>
     </style>
-
 
 </resources>
