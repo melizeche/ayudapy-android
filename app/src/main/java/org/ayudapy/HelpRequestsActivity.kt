@@ -1,24 +1,31 @@
 package org.ayudapy
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.Location
+import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.app.ActivityCompat.checkSelfPermission
 import com.google.android.gms.location.*
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
-import com.google.android.gms.maps.GoogleMap.OnCameraIdleListener
-import com.google.android.gms.maps.GoogleMap.OnMarkerClickListener
+import com.google.android.gms.maps.GoogleMap.*
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
+import kotlinx.android.synthetic.main.activity_requests.*
+import kotlinx.android.synthetic.main.menu_buttons.*
 
-class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListener, OnMarkerClickListener {
+
+class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListener,
+    OnMarkerClickListener, OnCameraMoveStartedListener {
 
     private val permission = Manifest.permission.ACCESS_FINE_LOCATION
     private lateinit var request: LocationRequest
@@ -48,22 +55,24 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         callback = object : LocationCallback() {
             override fun onLocationResult(result: LocationResult) {
                 super.onLocationResult(result)
-                val location = result.lastLocation
-                val latLng = LatLng(location.latitude, location.longitude)
-                map.moveCamera(CameraUpdateFactory.newLatLngZoom(latLng, 16f))
                 client.removeLocationUpdates(this)
+                onLocationResult(result.lastLocation)
             }
         }
+    }
+
+    private fun onLocationResult(location: Location) {
+        val latLng = LatLng(location.latitude, location.longitude)
+        map.moveCamera(CameraUpdateFactory.newLatLngZoom(latLng, 16f))
+        map.setOnCameraMoveStartedListener(this)
     }
 
     private fun setUpLocationButton() {
         if (PackageManager.PERMISSION_GRANTED == checkSelfPermission(this, permission)) {
             map.isMyLocationEnabled = true
-            map.uiSettings.isMyLocationButtonEnabled = true
             client.requestLocationUpdates(request, callback, Looper.getMainLooper())
         } else {
             map.isMyLocationEnabled = false
-            map.uiSettings.isMyLocationButtonEnabled = false
             ActivityCompat.requestPermissions(this, arrayOf(permission), 0)
         }
     }
@@ -96,5 +105,10 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         val pk = marker?.tag as Int
         HelpRequestFragment.newInstance(pk).show(supportFragmentManager, "request_fragment")
         return true
+    }
+
+    override fun onCameraMoveStarted(p0: Int) {
+        menu_layout.animate().scaleX(0f).scaleY(0f)
+        menu_fab.animate().scaleX(1f).scaleY(1f)
     }
 }

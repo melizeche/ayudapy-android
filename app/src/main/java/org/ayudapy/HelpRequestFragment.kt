@@ -15,7 +15,8 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import org.ayudapy.databinding.FragmentRequestBinding
-
+import java.text.SimpleDateFormat
+import java.util.*
 
 class HelpRequestFragment : BottomSheetDialogFragment() {
 
@@ -61,6 +62,7 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         api.getHelpRequest(pk).enqueue(ApiCallback<HelpRequest>("HelpRequestFragment") {
+            formatDate(it)
             binding.requestGroup.visibility = View.VISIBLE
             binding.progressBar.visibility = View.INVISIBLE
             binding.request = it
@@ -71,6 +73,13 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
             val drawable = ContextCompat.getDrawable(requireContext(), id)
             binding.favoritesButton.setCompoundDrawablesWithIntrinsicBounds(null, drawable, null, null)
         })
+    }
+
+    private fun formatDate(helpRequest: HelpRequest) {
+        val formatAdded = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX", Locale("es", "ES"))
+        val formatOutput = SimpleDateFormat(getString(R.string.added_date_format), Locale("es", "ES"))
+        val timestamp = formatAdded.parse(helpRequest.added)?.time
+        helpRequest.added = formatOutput.format(timestamp)
     }
 
     private fun getDirections() {

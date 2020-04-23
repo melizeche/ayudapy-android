@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="bottom_sheet_top_left_corner_radius">20dp</dimen>
+    <dimen name="bottom_sheet_top_right_corner_radius">20dp</dimen>
+    <dimen name="dialog_corner_radius">16dp</dimen>
+    <dimen name="bottom_sheet_top_padding">20dp</dimen>
+</resources>
