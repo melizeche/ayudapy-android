@@ -40,7 +40,7 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
     private lateinit var binding: FragmentRequestBinding
     private val permission = Manifest.permission.CALL_PHONE
 
-    private val model: HelpItemViewModel by viewModels()
+    private val model: HelpItemsViewModel by viewModels()
     private var helpItem: HelpItem? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {

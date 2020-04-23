@@ -8,7 +8,7 @@ import org.ayudapy.api.HelpRequest
 import org.ayudapy.db.AppDatabase
 import org.ayudapy.db.HelpItem
 
-class HelpItemViewModel : ViewModel() {
+class HelpItemsViewModel : ViewModel() {
 
     private val dao = AppDatabase.get().helpItemDao()
 

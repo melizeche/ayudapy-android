@@ -22,7 +22,7 @@ class MyHelpRequestsFragment : BottomSheetDialogFragment() {
         }
     }
 
-    private val model: HelpItemViewModel by viewModels()
+    private val model: HelpItemsViewModel by viewModels()
     private lateinit var adapter: HelpItemsAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
