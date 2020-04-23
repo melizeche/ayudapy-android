@@ -5,13 +5,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.android.synthetic.main.fragment_my_request.*
 import org.ayudapy.R
+import org.ayudapy.db.AppDatabase
 import org.ayudapy.db.HelpItem
 
 class MyHelpRequestsFragment : BottomSheetDialogFragment() {
@@ -22,8 +22,9 @@ class MyHelpRequestsFragment : BottomSheetDialogFragment() {
         }
     }
 
-    private val model: HelpItemsViewModel by viewModels()
     private lateinit var adapter: HelpItemsAdapter
+
+    private val dao = AppDatabase.get().helpItemDao()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,7 +39,7 @@ class MyHelpRequestsFragment : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         recycler_view.adapter = adapter
         recycler_view.layoutManager = LinearLayoutManager(requireContext())
-        model.getHelpItems().observe(viewLifecycleOwner, Observer {
+        dao.observeAll().observe(viewLifecycleOwner, Observer {
             adapter.setHelpItems(it)
             adapter.notifyDataSetChanged()
         })

@@ -13,12 +13,15 @@ import androidx.core.content.ContextCompat.checkSelfPermission
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import kotlinx.coroutines.launch
 import org.ayudapy.R
 import org.ayudapy.api.ApiBuilder
 import org.ayudapy.api.ApiCallback
 import org.ayudapy.api.HelpRequest
 import org.ayudapy.databinding.FragmentRequestBinding
+import org.ayudapy.db.AppDatabase
 import org.ayudapy.db.HelpItem
 import java.text.SimpleDateFormat
 import java.util.*
@@ -35,12 +38,13 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         }
     }
 
-    private var pk: Int = 0
-    private val api = ApiBuilder.build()
-    private lateinit var binding: FragmentRequestBinding
     private val permission = Manifest.permission.CALL_PHONE
 
-    private val model: HelpItemsViewModel by viewModels()
+    private var pk: Int = 0
+    private lateinit var binding: FragmentRequestBinding
+
+    private val api = ApiBuilder.build()
+    private val dao = AppDatabase.get().helpItemDao()
     private var helpItem: HelpItem? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,9 +60,13 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         binding.addressButton.setOnClickListener { getDirections() }
         binding.favoritesButton.setOnClickListener {
             if (helpItem == null) {
-                model.addToFavorites(binding.helpRequest!!)
+                lifecycleScope.launch {
+                    dao.insert(HelpItem(binding.helpRequest!!))
+                }
             } else {
-                model.removeFromFavorites(helpItem!!)
+                lifecycleScope.launch {
+                    dao.delete(helpItem!!)
+                }
             }
         }
         return binding.root
@@ -72,7 +80,7 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
             binding.progressBar.visibility = View.INVISIBLE
             binding.helpRequest = request
         })
-        model.getHelpItem(pk).observe(viewLifecycleOwner, Observer { item ->
+        dao.observe(pk).observe(viewLifecycleOwner, Observer { item ->
             helpItem = item
             val id = if (item != null) R.drawable.ic_fav_remove else R.drawable.ic_fav_add
             val drawable = ContextCompat.getDrawable(requireContext(), id)

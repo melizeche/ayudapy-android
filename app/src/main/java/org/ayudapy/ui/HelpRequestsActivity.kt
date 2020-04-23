@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import org.ayudapy.R
 import org.ayudapy.api.ApiBuilder
 import org.ayudapy.api.HelpRequests
+import org.ayudapy.db.AppDatabase
 import org.ayudapy.db.HelpItem
 
 
@@ -41,8 +42,9 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
     private lateinit var callback: LocationCallback
     private lateinit var client: FusedLocationProviderClient
     private lateinit var map: GoogleMap
+
     private var api = ApiBuilder.build()
-    private val model: HelpItemsViewModel by viewModels()
+    private val dao = AppDatabase.get().helpItemDao()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -121,7 +123,7 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         val box = "${ne.longitude},${ne.latitude},${sw.longitude},${sw.latitude}"
         lifecycleScope.launch {
             val requests = api.getHelpRequests(box)
-            val items = model.getSavedHelpItems()
+            val items = dao.getAll()
             showMarkers(requests, items)
         }
     }
