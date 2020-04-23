@@ -28,10 +28,11 @@ import org.ayudapy.api.ApiCallback
 import org.ayudapy.api.HelpRequests
 
 
-class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListener, OnMarkerClickListener,
-    OnCameraMoveStartedListener {
+class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListener, OnCameraMoveStartedListener,
+    OnMarkerClickListener {
 
     private val permission = Manifest.permission.ACCESS_FINE_LOCATION
+
     private lateinit var request: LocationRequest
     private lateinit var callback: LocationCallback
     private lateinit var client: FusedLocationProviderClient
@@ -41,21 +42,26 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_requests)
-        val fragment = supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
-        fragment.getMapAsync(this)
+
         menu_fab.setOnClickListener {
             menu_fab.animate().scaleX(0f).scaleY(0f)
             menu_layout.animate().scaleX(1f).scaleY(1f)
         }
+
         info_button.setOnClickListener {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ayudapy.org/")))
         }
+
         favs_button.setOnClickListener {
             MyHelpRequestsFragment.newInstance().show(supportFragmentManager, "request_fragment")
         }
+
         help_text.setOnClickListener {
             Toast.makeText(this, "HelpRequest Form!", Toast.LENGTH_SHORT).show()
         }
+
+        val fragment = supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
+        fragment.getMapAsync(this)
     }
 
     override fun onMapReady(googleMap: GoogleMap) {
@@ -119,14 +125,14 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         })
     }
 
+    override fun onCameraMoveStarted(p0: Int) {
+        menu_layout.animate().scaleX(0f).scaleY(0f)
+        menu_fab.animate().scaleX(1f).scaleY(1f)
+    }
+
     override fun onMarkerClick(marker: Marker?): Boolean {
         val pk = marker?.tag as Int
         HelpRequestFragment.newInstance(pk).show(supportFragmentManager, "request_fragment")
         return true
-    }
-
-    override fun onCameraMoveStarted(p0: Int) {
-        menu_layout.animate().scaleX(0f).scaleY(0f)
-        menu_fab.animate().scaleX(1f).scaleY(1f)
     }
 }
