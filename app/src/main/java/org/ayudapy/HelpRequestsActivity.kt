@@ -24,8 +24,8 @@ import kotlinx.android.synthetic.main.activity_requests.*
 import kotlinx.android.synthetic.main.menu_buttons.*
 
 
-class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListener,
-    OnMarkerClickListener, OnCameraMoveStartedListener {
+class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListener, OnMarkerClickListener,
+    OnCameraMoveStartedListener {
 
     private val permission = Manifest.permission.ACCESS_FINE_LOCATION
     private lateinit var request: LocationRequest
@@ -39,6 +39,19 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         setContentView(R.layout.activity_requests)
         val fragment = supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
         fragment.getMapAsync(this)
+        menu_fab.setOnClickListener {
+            menu_fab.animate().scaleX(0f).scaleY(0f)
+            menu_layout.animate().scaleX(1f).scaleY(1f)
+        }
+        info_button.setOnClickListener {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ayudapy.org/")))
+        }
+        favs_button.setOnClickListener {
+            MyHelpRequestsFragment.newInstance().show(supportFragmentManager, "request_fragment")
+        }
+        help_button.setOnClickListener {
+            Toast.makeText(this, "HelpRequest Form!", Toast.LENGTH_SHORT).show()
+        }
     }
 
     override fun onMapReady(googleMap: GoogleMap) {
