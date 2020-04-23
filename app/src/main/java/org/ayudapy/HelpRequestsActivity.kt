@@ -58,6 +58,7 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         map = googleMap
         map.setOnCameraIdleListener(this)
         map.setOnMarkerClickListener(this)
+        map.setPadding(0, 120, 0, 0)
         setupLocationRequest()
         setUpLocationButton()
     }
