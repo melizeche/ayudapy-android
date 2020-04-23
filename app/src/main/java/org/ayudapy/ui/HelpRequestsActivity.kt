@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.app.ActivityCompat.checkSelfPermission
@@ -26,6 +27,7 @@ import org.ayudapy.R
 import org.ayudapy.api.ApiBuilder
 import org.ayudapy.api.ApiCallback
 import org.ayudapy.api.HelpRequests
+import org.ayudapy.db.HelpItem
 
 
 class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListener, OnCameraMoveStartedListener,

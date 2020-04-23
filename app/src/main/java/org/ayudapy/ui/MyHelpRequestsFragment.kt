@@ -44,7 +44,7 @@ class MyHelpRequestsFragment : BottomSheetDialogFragment() {
         })
     }
 
-    private class HelpItemsAdapter : RecyclerView.Adapter<HelpItemViewHolder>() {
+    private inner class HelpItemsAdapter : RecyclerView.Adapter<HelpItemViewHolder>() {
 
         private var helpItems: List<HelpItem>? = null
 
@@ -68,8 +68,15 @@ class MyHelpRequestsFragment : BottomSheetDialogFragment() {
         }
     }
 
-    private class HelpItemViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+    private inner class HelpItemViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val name: TextView = itemView.findViewById(android.R.id.text1)
-        var helpItem: HelpItem? = null
+        lateinit var helpItem: HelpItem
+
+        init {
+            itemView.setOnClickListener {
+                val pk = helpItem.id
+                HelpRequestFragment.newInstance(pk).show(childFragmentManager, "request_fragment")
+            }
+        }
     }
 }
