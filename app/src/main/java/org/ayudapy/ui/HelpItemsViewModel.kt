@@ -12,12 +12,16 @@ class HelpItemsViewModel : ViewModel() {
 
     private val dao = AppDatabase.get().helpItemDao()
 
-    fun getHelpItems(): LiveData<List<HelpItem>> {
+    suspend fun getSavedHelpItems() : List<HelpItem> {
         return dao.getAll()
     }
 
+    fun getHelpItems(): LiveData<List<HelpItem>> {
+        return dao.observeAll()
+    }
+
     fun getHelpItem(pk: Int): LiveData<HelpItem?> {
-        return dao.get(pk)
+        return dao.observe(pk)
     }
 
     fun addToFavorites(helpRequest: HelpRequest) {

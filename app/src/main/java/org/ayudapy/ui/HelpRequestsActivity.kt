@@ -12,20 +12,22 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.app.ActivityCompat.checkSelfPermission
+import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.location.*
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.GoogleMap.*
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
 import kotlinx.android.synthetic.main.activity_requests.*
 import kotlinx.android.synthetic.main.menu_buttons.*
+import kotlinx.coroutines.launch
 import org.ayudapy.R
 import org.ayudapy.api.ApiBuilder
-import org.ayudapy.api.ApiCallback
 import org.ayudapy.api.HelpRequests
 import org.ayudapy.db.HelpItem
 
@@ -40,6 +42,7 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
     private lateinit var client: FusedLocationProviderClient
     private lateinit var map: GoogleMap
     private var api = ApiBuilder.build()
+    private val model: HelpItemsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -116,15 +119,25 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         val ne = map.projection.visibleRegion.latLngBounds.northeast
         val sw = map.projection.visibleRegion.latLngBounds.southwest
         val box = "${ne.longitude},${ne.latitude},${sw.longitude},${sw.latitude}"
-        api.getHelpRequests(box).enqueue(ApiCallback<HelpRequests>("HelpRequestsActivity") { requests ->
-            for (feature in requests.features) {
-                val title = feature.properties.name
-                val position = feature.geometry.coordinates
-                val location = LatLng(position[1], position[0])
-                val marker = map.addMarker(MarkerOptions().position(location).title(title))
-                marker.tag = feature.properties.pk
-            }
-        })
+        lifecycleScope.launch {
+            val requests = api.getHelpRequests(box)
+            val items = model.getSavedHelpItems()
+            showMarkers(requests, items)
+        }
+    }
+
+    private fun showMarkers(requests: HelpRequests, items: List<HelpItem>) {
+        val ids = items.map { it.id }
+        for (feature in requests.features) {
+            val id = feature.properties.pk
+            val title = feature.properties.name
+            val position = feature.geometry.coordinates
+            val location = LatLng(position[1], position[0])
+            val resId = if (ids.contains(id)) R.drawable.pin_fav else R.drawable.pin
+            val bitmap = BitmapDescriptorFactory.fromResource(resId)
+            val marker = map.addMarker(MarkerOptions().position(location).title(title).icon(bitmap))
+            marker.tag = id
+        }
     }
 
     override fun onCameraMoveStarted(p0: Int) {

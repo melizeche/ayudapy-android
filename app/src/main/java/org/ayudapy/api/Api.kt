@@ -8,7 +8,7 @@ import retrofit2.http.Query
 interface Api {
 
     @GET("helprequestsgeo/")
-    fun getHelpRequests(@Query("in_bbox") boundaryBox: String): Call<HelpRequests>
+    suspend fun getHelpRequests(@Query("in_bbox") boundaryBox: String): HelpRequests
 
     @GET("helprequests/{pk}")
     fun getHelpRequest(@Path("pk") primaryKey: Int): Call<HelpRequest>

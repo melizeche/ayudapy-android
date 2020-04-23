@@ -10,10 +10,13 @@ interface HelpItemDao {
     suspend fun insert(item: HelpItem)
 
     @Query("SELECT * FROM helpitem")
-    fun getAll(): LiveData<List<HelpItem>>
+    suspend fun getAll(): List<HelpItem>
+
+    @Query("SELECT * FROM helpitem")
+    fun observeAll(): LiveData<List<HelpItem>>
 
     @Query("SELECT * FROM helpitem WHERE id = :id")
-    fun get(id: Int): LiveData<HelpItem?>
+    fun observe(id: Int): LiveData<HelpItem?>
 
     @Update
     suspend fun update(item: HelpItem)
