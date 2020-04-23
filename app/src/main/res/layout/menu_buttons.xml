@@ -5,13 +5,14 @@
     android:layout_height="wrap_content">
 
     <View
+        android:id="@+id/view2"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginStart="4dp"
         android:layout_marginTop="16dp"
         android:layout_marginEnd="4dp"
         android:layout_marginBottom="4dp"
-        android:alpha="0.9"
+        android:alpha="0.95"
         android:background="@drawable/background_rounded"
         android:elevation="2dp"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -23,8 +24,8 @@
         android:id="@+id/info_button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginEnd="16dp"
+        android:layout_marginStart="32dp"
+        android:layout_marginEnd="24dp"
         android:backgroundTint="@android:color/white"
         app:backgroundTint="?colorPrimary"
         app:layout_constraintBottom_toBottomOf="@+id/help_button"
@@ -34,8 +35,7 @@
         app:tint="?colorPrimary" />
 
     <TextView
-        android:id="@+id/textView"
-        style="@style/TextAppearance.MaterialComponents.Caption"
+        android:id="@+id/info_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
@@ -59,26 +59,32 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- This view covers the hole image view above to simulate the foreground:selectableItemBackground behaviour
+      that is not supported in Android 21. When this view is clicked it acts like a button. -->
     <TextView
-        android:id="@+id/textView4"
-        style="@style/TextAppearance.MaterialComponents.Caption"
+        android:id="@+id/help_text"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_height="0dp"
+        android:background="?selectableItemBackground"
         android:elevation="4dp"
+        android:gravity="bottom"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
         android:text="@string/float_button_text_help_me"
         android:textAllCaps="true"
-        android:textColor="@color/pinkHelp"
+        android:textColor="@color/pink"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@+id/info_text"
         app:layout_constraintEnd_toEndOf="@+id/help_button"
         app:layout_constraintStart_toStartOf="@+id/help_button"
-        app:layout_constraintTop_toBottomOf="@+id/help_button" />
+        app:layout_constraintTop_toTopOf="@+id/help_button" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/favs_button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="24dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="32dp"
         android:backgroundTint="@android:color/white"
         app:backgroundTint="?colorPrimary"
         app:layout_constraintBottom_toBottomOf="@+id/help_button"
@@ -88,8 +94,7 @@
         app:tint="?colorPrimary" />
 
     <TextView
-        android:id="@+id/textView5"
-        style="@style/TextAppearance.MaterialComponents.Caption"
+        android:id="@+id/favs_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"

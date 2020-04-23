@@ -34,7 +34,7 @@
         android:scaleY="0"
         android:text="@string/float_button_main_text"
         android:textColor="@android:color/white"
-        app:backgroundTint="@color/pinkHelp"
+        app:backgroundTint="@color/pink"
         app:hoveredFocusedTranslationZ="0dp" />
 
     <include

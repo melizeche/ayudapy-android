@@ -48,7 +48,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:text="@{request.title}"
-                android:textColor="@color/pinkHelp"
+                android:textColor="@color/pink"
                 app:layout_constraintEnd_toEndOf="@+id/added_view"
                 app:layout_constraintStart_toStartOf="@+id/added_view"
                 app:layout_constraintTop_toBottomOf="@+id/added_view" />

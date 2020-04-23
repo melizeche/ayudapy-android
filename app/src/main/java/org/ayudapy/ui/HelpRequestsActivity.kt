@@ -53,7 +53,7 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         favs_button.setOnClickListener {
             MyHelpRequestsFragment.newInstance().show(supportFragmentManager, "request_fragment")
         }
-        help_button.setOnClickListener {
+        help_text.setOnClickListener {
             Toast.makeText(this, "HelpRequest Form!", Toast.LENGTH_SHORT).show()
         }
     }
