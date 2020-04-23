@@ -25,7 +25,6 @@
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/menu_fab"
-        style="@style/Widget.MaterialComponents.ExtendedFloatingActionButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center"
@@ -34,8 +33,7 @@
         android:scaleY="0"
         android:text="@string/float_button_main_text"
         android:textColor="@android:color/white"
-        app:backgroundTint="@color/pink"
-        app:hoveredFocusedTranslationZ="0dp" />
+        app:backgroundTint="@color/pink" />
 
     <include
         android:id="@+id/menu_layout"

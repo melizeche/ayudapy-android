@@ -72,5 +72,4 @@ class MyHelpRequestsFragment : BottomSheetDialogFragment() {
         val name: TextView = itemView.findViewById(android.R.id.text1)
         var helpItem: HelpItem? = null
     }
-
 }

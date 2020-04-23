@@ -53,13 +53,13 @@
         android:id="@+id/help_button"
         android:layout_width="88dp"
         android:layout_height="88dp"
-        android:background="@drawable/ic_addayuda"
+        android:background="@drawable/ic_help"
         android:elevation="4dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- This view covers the hole image view above to simulate the foreground:selectableItemBackground behaviour
+    <!-- This view covers the image view above to simulate its foreground:selectableItemBackground behaviour
       that is not supported in Android 21. When this view is clicked it acts like a button. -->
     <TextView
         android:id="@+id/help_text"
