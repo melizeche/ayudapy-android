@@ -19,11 +19,7 @@
 
             <View
                 android:id="@+id/view"
-                android:layout_width="50dp"
-                android:layout_height="5dp"
-                android:layout_marginTop="24dp"
-                android:background="@drawable/background_rounded"
-                android:backgroundTint="@color/light_gray"
+                style="@style/BottomDialogFragmentBar"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
@@ -34,7 +30,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="32dp"
-                android:layout_marginTop="40dp"
+                android:layout_marginTop="32dp"
                 android:layout_marginEnd="32dp"
                 android:text="@{request.added}"
                 app:layout_constraintEnd_toEndOf="parent"

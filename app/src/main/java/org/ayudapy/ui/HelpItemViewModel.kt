@@ -11,6 +11,10 @@ import org.ayudapy.db.HelpItem
 class HelpItemViewModel : ViewModel() {
     private val dao = AppDatabase.get().helpItemDao()
 
+    fun getHelpItems(): LiveData<List<HelpItem>> {
+        return dao.getAll()
+    }
+
     fun getHelpItem(pk: Int): LiveData<HelpItem?> {
         return dao.get(pk)
     }
