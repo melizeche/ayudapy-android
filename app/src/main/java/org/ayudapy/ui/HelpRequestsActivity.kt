@@ -49,7 +49,7 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         }
 
         info_button.setOnClickListener {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ayudapy.org/")))
+            startActivity(Intent(this, InfoActivity::class.java))
         }
 
         favs_button.setOnClickListener {
@@ -57,7 +57,10 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         }
 
         help_text.setOnClickListener {
-            Toast.makeText(this, "HelpRequest Form!", Toast.LENGTH_SHORT).show()
+            val intent = Intent(this, WebShowActivity::class.java).apply {
+            putExtra("pageUrl", "https://ayudapy.org/recibir")
+        }
+        startActivity(intent)
         }
 
         val fragment = supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
