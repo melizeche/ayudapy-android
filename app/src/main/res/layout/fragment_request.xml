@@ -137,7 +137,7 @@
                 android:layout_marginTop="32dp"
                 android:layout_marginBottom="32dp"
                 android:drawableTop="@drawable/ic_fav_remove"
-                android:text="@string/favorites_button"
+                android:text="@string/fav_add"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toStartOf="@+id/completed_button"
                 app:layout_constraintHorizontal_bias="0.5"
@@ -146,11 +146,12 @@
 
             <Button
                 android:id="@+id/completed_button"
-                style="@style/CustomButton"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/margin_request"
                 android:text="@string/completed_button"
+                android:drawableTop="@drawable/ic_check"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_bias="0.5"
                 app:layout_constraintStart_toEndOf="@+id/favorites_button"

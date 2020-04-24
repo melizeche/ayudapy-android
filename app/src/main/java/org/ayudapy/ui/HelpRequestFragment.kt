@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.checkSelfPermission
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
@@ -20,9 +21,11 @@ import org.ayudapy.api.ApiBuilder
 import org.ayudapy.api.HelpRequest
 import org.ayudapy.databinding.FragmentRequestBinding
 import org.ayudapy.db.AppDatabase
+import org.ayudapy.db.CompletedItem
 import org.ayudapy.db.HelpItem
 import java.text.SimpleDateFormat
 import java.util.*
+
 
 class HelpRequestFragment : BottomSheetDialogFragment() {
 
@@ -45,6 +48,7 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
 
     private var helpItemId: Int = 0
     private var helpItem: HelpItem? = null
+    private var completedItem: CompletedItem? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,15 +61,8 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         binding.progressBar.visibility = View.VISIBLE
         binding.phoneButton.setOnClickListener { checkCallPermission() }
         binding.addressButton.setOnClickListener { getDirections() }
-        binding.favoritesButton.setOnClickListener {
-            lifecycleScope.launch {
-                if (helpItem == null) {
-                    dao.insert(HelpItem(binding.helpRequest!!))
-                } else {
-                    dao.delete(helpItem!!)
-                }
-            }
-        }
+        binding.favoritesButton.setOnClickListener { addOrRemoveFavorite() }
+        binding.completedButton.setOnClickListener { addOrRemoveCompleted() }
         return binding.root
     }
 
@@ -77,6 +74,10 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         }
         dao.getHelpItem(helpItemId).observe(viewLifecycleOwner, Observer { item ->
             helpItem = item
+            updateUi(item)
+        })
+        dao.getCompletedItem(helpItemId).observe(viewLifecycleOwner, Observer { item ->
+            completedItem = item
             updateUi(item)
         })
     }
@@ -92,6 +93,16 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         val id = if (item != null) R.drawable.ic_fav_remove else R.drawable.ic_fav_add
         val drawable = ContextCompat.getDrawable(requireContext(), id)
         binding.favoritesButton.setCompoundDrawablesWithIntrinsicBounds(null, drawable, null, null)
+        binding.favoritesButton.setText(if (item != null) R.string.fav_remove else R.string.fav_add)
+    }
+
+    private fun updateUi(item: CompletedItem?) {
+        val id = if (item != null) R.color.green else R.color.light_gray
+        val color = ContextCompat.getColor(requireContext(), id)
+        val drawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_check)!!
+        DrawableCompat.setTint(DrawableCompat.wrap(drawable), color)
+        binding.completedButton.setCompoundDrawablesWithIntrinsicBounds(null, drawable, null, null)
+        binding.completedButton.setText(if (item != null) R.string.remove_completed else R.string.mark_completed)
     }
 
     private fun formatDate(helpRequest: HelpRequest) {
@@ -130,5 +141,26 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         val number = binding.helpRequest!!.phone
         val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel: $number"))
         startActivity(intent)
+    }
+
+
+    private fun addOrRemoveFavorite() {
+        lifecycleScope.launch {
+            if (helpItem == null) {
+                dao.insert(HelpItem(binding.helpRequest!!))
+            } else {
+                dao.delete(helpItem!!)
+            }
+        }
+    }
+
+    private fun addOrRemoveCompleted() {
+        lifecycleScope.launch {
+            if (completedItem == null) {
+                dao.insert(CompletedItem(helpItemId))
+            } else {
+                dao.delete(completedItem!!)
+            }
+        }
     }
 }

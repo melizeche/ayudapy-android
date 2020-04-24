@@ -28,7 +28,6 @@ import org.ayudapy.R
 import org.ayudapy.api.ApiBuilder
 import org.ayudapy.api.HelpRequests
 import org.ayudapy.db.AppDatabase
-import org.ayudapy.db.HelpItem
 
 
 class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListener, OnCameraMoveStartedListener,
@@ -45,7 +44,8 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
     private val dao = AppDatabase.get().helpItemDao()
 
     private var helpRequests: HelpRequests? = null
-    private var helpItems: List<HelpItem> = emptyList()
+    private var savedItems: List<Int> = emptyList()
+    private var completedItems: List<Int> = emptyList()
 
     // I don't want to redraw the same markers again and again on top of each other, I don't know if the Google Maps
     // SDK somehow optimizes the process. That's why I keep a list of all the markers that where drawn in the last api
@@ -82,7 +82,12 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         fragment.getMapAsync(this)
 
         dao.getHelpItems().observe(this, Observer { items ->
-            helpItems = items
+            savedItems = items.map { it.id }
+            showMarkers()
+        })
+
+        dao.getCompletedItems().observe(this, Observer { items ->
+            completedItems = items.map { it.id }
             showMarkers()
         })
     }
@@ -148,13 +153,12 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
             return
         }
         val cache = mutableListOf<Marker>()
-        val ids = helpItems.map { it.id }
         for (feature in helpRequests?.features!!) {
             val id = feature.properties.pk
             val title = feature.properties.name
             val position = feature.geometry.coordinates
             val location = LatLng(position[1], position[0])
-            val resId = if (ids.contains(id)) R.drawable.pin_fav else R.drawable.pin
+            val resId = getDrawableId(id)
             val bitmap = BitmapDescriptorFactory.fromResource(resId)
             val marker = map.addMarker(MarkerOptions().position(location).title(title).icon(bitmap))
             marker.tag = id
@@ -162,6 +166,14 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         }
         cached.forEach { marker -> marker.remove() }
         cached.addAll(cache)
+    }
+
+    private fun getDrawableId(id: Int): Int {
+        return when {
+            completedItems.contains(id) -> R.drawable.pin_checked
+            savedItems.contains(id) -> R.drawable.pin_fav
+            else -> R.drawable.pin
+        }
     }
 
     override fun onCameraMoveStarted(p0: Int) {

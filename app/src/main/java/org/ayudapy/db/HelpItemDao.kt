@@ -21,4 +21,16 @@ interface HelpItemDao {
     @Delete
     suspend fun delete(item: HelpItem)
 
+    @Query("SELECT * FROM completeditem")
+    fun getCompletedItems(): LiveData<List<CompletedItem>>
+
+    @Query("SELECT * FROM completeditem WHERE id = :id")
+    fun getCompletedItem(id: Int): LiveData<CompletedItem?>
+
+    @Insert
+    suspend fun insert(item: CompletedItem)
+
+    @Delete
+    suspend fun delete(item: CompletedItem)
+
 }

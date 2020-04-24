@@ -3,8 +3,8 @@
     <string name="address_label">Dirección</string>
     <string name="address_button">Cómo Llegar</string>
     <string name="name_label">Contacto</string>
-    <string name="favorites_button">Agregar a Mis Pendientes</string>
-    <string name="favorites_button_remove">Quitar de Mis Pendientes</string>
+    <string name="fav_add">Agregar a\nMis Pendientes</string>
+    <string name="fav_remove">Quitar de\nMis Pendientes</string>
     <string name="completed_button">Completado</string>
     <string name="float_button_text_pending">Pendientes</string>
     <string name="float_button_text_help_me">Ayudenme</string>
@@ -18,4 +18,6 @@
     <string name="license">El código fuente de esta aplicación está disponible bajo licencia GPLv3</string>
     <string name="gitlab">Revisá el código en GitLab</string>
     <string name="remove">Eliminar</string>
+    <string name="mark_completed">Marcar\ncomolisto</string>
+    <string name="remove_completed">Desmarcar\ncomo listo</string>
 </resources>
