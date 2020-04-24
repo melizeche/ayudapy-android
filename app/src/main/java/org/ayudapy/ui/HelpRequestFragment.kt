@@ -35,13 +35,13 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         }
     }
 
-    private var pk: Int = 0
     private val api = ApiBuilder.build()
-    private lateinit var binding: FragmentRequestBinding
     private val permission = Manifest.permission.CALL_PHONE
-
-    private val model: HelpItemsViewModel by viewModels()
     private var helpItem: HelpItem? = null
+    private val model: HelpItemsViewModel by viewModels()
+
+    private lateinit var binding: FragmentRequestBinding
+    private var pk: Int = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -84,7 +84,7 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         val formatAdded = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX", Locale("es", "ES"))
         val formatOutput = SimpleDateFormat(getString(R.string.added_date_format), Locale("es", "ES"))
         val timestamp = formatAdded.parse(helpRequest.added)?.time
-        helpRequest.added = formatOutput.format(timestamp)
+        helpRequest.addedFormatted = formatOutput.format(timestamp)
     }
 
     private fun getDirections() {

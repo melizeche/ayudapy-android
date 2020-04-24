@@ -10,5 +10,6 @@ data class HelpRequest(
     var city: String,
     var location: Geometry,
     var active: Boolean,
-    var added: String
+    var added: String,
+    var addedFormatted: String = "" //added to avoid lose the 'added' value with formatting
 )
