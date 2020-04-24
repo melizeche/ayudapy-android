@@ -87,7 +87,7 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         binding.helpRequest = request
         binding.progressBar.visibility = View.INVISIBLE
         binding.helpRequestGroup.visibility = View.VISIBLE
-        binding.shareText.text = getString(R.string.share_text, request.name.split(" "))
+        binding.shareText.text = getString(R.string.share_text, request.name.split(" ")[0])
     }
 
     private fun updateUi(item: HelpItem?) {
