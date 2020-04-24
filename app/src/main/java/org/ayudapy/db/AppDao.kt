@@ -4,22 +4,22 @@ import androidx.lifecycle.LiveData
 import androidx.room.*
 
 @Dao
-interface HelpItemDao {
+interface AppDao {
 
-    @Query("SELECT * FROM helpitem")
-    fun getHelpItems(): LiveData<List<HelpItem>>
+    @Query("SELECT * FROM saveditem")
+    fun getSavedItems(): LiveData<List<SavedItem>>
 
-    @Query("SELECT * FROM helpitem WHERE id = :id")
-    fun getHelpItem(id: Int): LiveData<HelpItem?>
+    @Query("SELECT * FROM saveditem WHERE id = :id")
+    fun getSavedItem(id: Int): LiveData<SavedItem?>
 
     @Insert
-    suspend fun insert(item: HelpItem)
+    suspend fun insert(item: SavedItem)
 
     @Update
-    suspend fun update(item: HelpItem)
+    suspend fun update(item: SavedItem)
 
     @Delete
-    suspend fun delete(item: HelpItem)
+    suspend fun delete(item: SavedItem)
 
     @Query("SELECT * FROM completeditem")
     fun getCompletedItems(): LiveData<List<CompletedItem>>

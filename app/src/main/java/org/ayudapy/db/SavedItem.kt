@@ -6,7 +6,7 @@ import androidx.room.PrimaryKey
 import org.ayudapy.api.HelpRequest
 
 @Entity
-data class HelpItem(
+data class SavedItem(
     @PrimaryKey var id: Int,
     var title: String,
     var message: String,

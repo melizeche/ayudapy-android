@@ -5,7 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [HelpItem::class, CompletedItem::class], version = 2)
+@Database(entities = [SavedItem::class, CompletedItem::class], version = 2)
 abstract class AppDatabase : RoomDatabase() {
 
     companion object {
@@ -22,5 +22,5 @@ abstract class AppDatabase : RoomDatabase() {
         }
     }
 
-    abstract fun helpItemDao(): HelpItemDao
+    abstract fun appDao(): AppDao
 }

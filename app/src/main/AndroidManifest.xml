@@ -13,20 +13,20 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
-        <activity android:name=".ui.WebShowActivity"></activity>
-        <activity android:name=".ui.InfoActivity" />
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="@string/google_maps_key" />
 
-        <activity android:name=".ui.HelpRequestsActivity">
+        <activity android:name="org.ayudapy.ui.activity.MapActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-    </application>
+        <activity android:name="org.ayudapy.ui.activity.InfoActivity" />
+        <activity android:name="org.ayudapy.ui.activity.WebviewActivity" />
 
+    </application>
 </manifest>
