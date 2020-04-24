@@ -17,4 +17,5 @@
     <string name="ayudapy_label">Visitar ayudapy.org</string>
     <string name="license">El código fuente de esta aplicación está disponible bajo licencia GPLv3</string>
     <string name="gitlab">Revisá el código en GitLab</string>
+    <string name="remove">Eliminar</string>
 </resources>
