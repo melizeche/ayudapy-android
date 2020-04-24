@@ -1,5 +1,6 @@
 package org.ayudapy.ui
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -38,11 +39,7 @@ class MyHelpRequestsFragment : BottomSheetDialogFragment() {
         })
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         return inflater.inflate(R.layout.fragment_my_request, container, false)
     }
 
@@ -65,16 +62,15 @@ class MyHelpRequestsFragment : BottomSheetDialogFragment() {
         private var helpItems: MutableList<HelpItem>? = null
 
         init {
-            viewBinderHelper.setOpenOnlyOne(true) //to open only one row at a time
+            viewBinderHelper.setOpenOnlyOne(true) // to open only one row at a time
         }
 
         fun setHelpItems(helpItems: List<HelpItem>) {
-            this.helpItems = helpItems.toMutableList() //to delete item from list
+            this.helpItems = helpItems.toMutableList() // to delete item from list
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HelpItemViewHolder {
-            val view = LayoutInflater.from(parent.context)
-                .inflate(R.layout.my_request_item, parent, false)
+            val view = LayoutInflater.from(parent.context).inflate(R.layout.my_request_item, parent, false)
             return HelpItemViewHolder(view)
         }
 
@@ -99,20 +95,18 @@ class MyHelpRequestsFragment : BottomSheetDialogFragment() {
             // Save/restore the open/close state.
             // You need to provide a String id which uniquely defines the data object.
             viewBinderHelper.bind(holder.swipeRevealLayout, helpItem.id.toString());
-
         }
 
+        @SuppressLint("SimpleDateFormat")
         private fun formatDateDay(date: String): String {
-            val formatAdded =
-                SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX", Locale("es", "ES"))
+            val formatAdded = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX", Locale("es", "ES"))
             val formatOutputDay = SimpleDateFormat("dd")
             val timestamp = formatAdded.parse(date)?.time
             return formatOutputDay.format(timestamp)
         }
 
         private fun formatDateMonth(date: String): String {
-            val formatAdded =
-                SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX", Locale("es", "ES"))
+            val formatAdded = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX", Locale("es", "ES"))
             val formatOutputMonth = SimpleDateFormat("MMM", Locale("es", "ES"))
             val timestamp = formatAdded.parse(date)?.time
             return formatOutputMonth.format(timestamp)
