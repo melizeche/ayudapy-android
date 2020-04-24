@@ -5,7 +5,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -86,11 +85,9 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
     private fun updateUi(request: HelpRequest) {
         formatDate(request)
         binding.helpRequest = request
-        binding.helpRequestGroup.visibility = View.VISIBLE
         binding.progressBar.visibility = View.INVISIBLE
-        var delimiter = " "
-        val parts = binding.helpRequest!!.name.split(delimiter)
-        binding.shareText.text  = getString(R.string.share_text,parts[0])
+        binding.helpRequestGroup.visibility = View.VISIBLE
+        binding.shareText.text = getString(R.string.share_text, request.name.split(" "))
     }
 
     private fun updateUi(item: HelpItem?) {
@@ -147,17 +144,16 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         startActivity(intent)
     }
 
-    private fun shareIntent(){
-        var delimiter = " "
-        val parts = binding.helpRequest!!.name.split(delimiter)
+    private fun shareIntent() {
+        val parts = binding.helpRequest!!.name.split(" ")
+        val extraText = getString(R.string.share_app, parts[0], "" + binding.helpRequest!!.id)
+        val shareText = getString(R.string.share_via)
         val shareIntent = Intent()
-        val extraText = getString(R.string.share_app,parts[0],""+binding.helpRequest!!.id)
         shareIntent.action = Intent.ACTION_SEND
-        shareIntent.type="text/plain"
+        shareIntent.type = "text/plain"
         shareIntent.putExtra(Intent.EXTRA_TEXT, extraText);
-        startActivity(Intent.createChooser(shareIntent,"Share via"))
+        startActivity(Intent.createChooser(shareIntent, shareText))
     }
-
 
     private fun addOrRemoveFavorite() {
         lifecycleScope.launch {
