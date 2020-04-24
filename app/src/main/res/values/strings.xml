@@ -20,4 +20,7 @@
     <string name="remove">Eliminar</string>
     <string name="mark_completed">Marcar\ncomolisto</string>
     <string name="remove_completed">Desmarcar\ncomo listo</string>
+    <string name="share_label">Compartir</string>
+    <string name="share_text">Ayudale a %1$s para que su pedido llegue a más personas compartiendo en tus redes sociales</string>
+    <string name="share_app">%1$s necesita de nuestra ayuda! \n #ayudapy #android \n https://ayudapy.org/pedidos/%2$s</string>
 </resources>
