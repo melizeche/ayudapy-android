@@ -8,10 +8,10 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
 import android.widget.Toast
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.app.ActivityCompat.checkSelfPermission
+import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.location.*
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -46,6 +46,9 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
     private var api = ApiBuilder.build()
     private val dao = AppDatabase.get().helpItemDao()
 
+    private var helpRequests: HelpRequests? = null
+    private var helpItems: List<HelpItem> = emptyList()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_requests)
@@ -69,6 +72,11 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
 
         val fragment = supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
         fragment.getMapAsync(this)
+
+        dao.observeAll().observe(this, Observer { items ->
+            helpItems = items
+            showMarkers()
+        })
     }
 
     override fun onMapReady(googleMap: GoogleMap) {
@@ -122,15 +130,18 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         val sw = map.projection.visibleRegion.latLngBounds.southwest
         val box = "${ne.longitude},${ne.latitude},${sw.longitude},${sw.latitude}"
         lifecycleScope.launch {
-            val requests = api.getHelpRequests(box)
-            val items = dao.getAll()
-            showMarkers(requests, items)
+            helpRequests = api.getHelpRequests(box)
+            showMarkers()
         }
     }
 
-    private fun showMarkers(requests: HelpRequests, items: List<HelpItem>) {
-        val ids = items.map { it.id }
-        for (feature in requests.features) {
+    private fun showMarkers() {
+        if (helpRequests == null) {
+            return
+        }
+        map.clear()
+        val ids = helpItems.map { it.id }
+        for (feature in helpRequests?.features!!) {
             val id = feature.properties.pk
             val title = feature.properties.name
             val position = feature.geometry.coordinates
