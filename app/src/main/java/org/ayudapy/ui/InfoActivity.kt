@@ -1,8 +1,8 @@
 package org.ayudapy.ui
 
 import android.content.Intent
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
 import kotlinx.android.synthetic.main.activity_info.*
 import org.ayudapy.R
 
@@ -11,15 +11,16 @@ class InfoActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_info)
-        terms_label.setOnClickListener({ startWeb("https://ayudapy.org/legal")})
-        faq_label.setOnClickListener({ startWeb("https://ayudapy.org/preguntas_frecuentes")})
-        ayudapy_label.setOnClickListener({ startWeb("https://ayudapy.org")})
-        gitlab_label.setOnClickListener({ startWeb("https://gitlab.com/rubenlop88/ayudapy")})
+        terms_label.setOnClickListener { startWeb("https://ayudapy.org/legal") }
+        faq_label.setOnClickListener { startWeb("https://ayudapy.org/preguntas_frecuentes") }
+        ayudapy_label.setOnClickListener { startWeb("https://ayudapy.org") }
+        gitlab_label.setOnClickListener { startWeb("https://gitlab.com/rubenlop88/ayudapy") }
     }
 
-    fun startWeb(url: String){
+    private fun startWeb(url: String) {
         val intent = Intent(this, WebShowActivity::class.java).apply {
-            putExtra("pageUrl", url)}
+            putExtra("pageUrl", url)
+        }
         startActivity(intent)
     }
 }

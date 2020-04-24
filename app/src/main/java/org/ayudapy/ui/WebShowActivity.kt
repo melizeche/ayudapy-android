@@ -1,20 +1,17 @@
 package org.ayudapy.ui
 
-import androidx.appcompat.app.AppCompatActivity
-import android.os.Bundle
-import org.ayudapy.R
-
 import android.annotation.SuppressLint
-import android.content.Context
-import android.content.Intent
 import android.net.http.SslError
+import android.os.Bundle
 import android.view.KeyEvent
 import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.ProgressBar
+import androidx.appcompat.app.AppCompatActivity
 import kotlinx.android.synthetic.main.activity_web_show.*
+import org.ayudapy.R
 
 
 class WebShowActivity : AppCompatActivity() {
@@ -22,12 +19,6 @@ class WebShowActivity : AppCompatActivity() {
     companion object {
         const val PAGE_URL = "pageUrl"
         const val MAX_PROGRESS = 100
-
-        fun newIntent(context: Context, pageUrl: String): Intent {
-            val intent = Intent(context, WebShowActivity::class.java)
-            intent.putExtra(PAGE_URL, pageUrl)
-            return intent
-        }
     }
 
     private lateinit var pageUrl: String
@@ -35,7 +26,7 @@ class WebShowActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_web_show)
-        pageUrl = intent.getStringExtra(PAGE_URL)?: throw IllegalStateException("field $PAGE_URL missing in Intent")
+        pageUrl = intent.getStringExtra(PAGE_URL) ?: throw IllegalStateException("field $PAGE_URL missing in Intent")
         initWebView()
         setWebClient()
         loadUrl(pageUrl)
@@ -54,16 +45,13 @@ class WebShowActivity : AppCompatActivity() {
                 handler?.proceed()
             }
         }
-
     }
 
     private fun setWebClient() {
         webView.webChromeClient = object : WebChromeClient() {
-            override fun onProgressChanged(
-                view: WebView,
-                newProgress: Int
-            ) {
+            override fun onProgressChanged(view: WebView, newProgress: Int) {
                 super.onProgressChanged(view, newProgress)
+
                 progressBar.progress = newProgress
                 if (newProgress < MAX_PROGRESS && progressBar.visibility == ProgressBar.GONE) {
                     progressBar.visibility = ProgressBar.VISIBLE
