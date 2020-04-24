@@ -1,5 +1,6 @@
 package org.ayudapy.ui
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -7,12 +8,14 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.lifecycle.Observer
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.chauthai.swipereveallayout.SwipeRevealLayout
 import com.chauthai.swipereveallayout.ViewBinderHelper
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.android.synthetic.main.fragment_my_request.*
+import kotlinx.coroutines.launch
 import org.ayudapy.R
 import org.ayudapy.db.AppDatabase
 import org.ayudapy.db.HelpItem
@@ -29,14 +32,15 @@ class MyHelpRequestsFragment : BottomSheetDialogFragment() {
     }
 
     private lateinit var adapter: HelpItemsAdapter
-    private val model: HelpItemsViewModel by viewModels()
 
     private val dao = AppDatabase.get().helpItemDao()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         adapter = HelpItemsAdapter(onDeleteItemListener = {
-            model.removeFromFavorites(it)
+            lifecycleScope.launch {
+                dao.delete(it)
+            }
         })
     }
 
@@ -110,7 +114,8 @@ class MyHelpRequestsFragment : BottomSheetDialogFragment() {
             val formatAdded = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX", Locale("es", "ES"))
             val formatOutputMonth = SimpleDateFormat("MMM", Locale("es", "ES"))
             val timestamp = formatAdded.parse(date)?.time
-            return formatOutputMonth.format(timestamp)
+            val formatted = formatOutputMonth.format(timestamp)
+            return formatted.toUpperCase(Locale.getDefault()).replace(".", "")
         }
     }
 

@@ -4,10 +4,8 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
-import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.app.ActivityCompat.checkSelfPermission
@@ -75,9 +73,9 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
 
         help_text.setOnClickListener {
             val intent = Intent(this, WebShowActivity::class.java).apply {
-            putExtra("pageUrl", "https://ayudapy.org/recibir")
-        }
-        startActivity(intent)
+                putExtra("pageUrl", "https://ayudapy.org/recibir")
+            }
+            startActivity(intent)
         }
 
         val fragment = supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment

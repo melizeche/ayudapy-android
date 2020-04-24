@@ -19,9 +19,9 @@
         <TextView
             android:id="@+id/added_view"
             style="@style/TextAppearance.MaterialComponents.Headline5"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
+            android:layout_marginTop="16dp"
             android:gravity="center"
             android:text="@string/title_my_requests"
             android:textColor="@color/pink"
@@ -33,9 +33,9 @@
             android:id="@+id/imageView"
             android:layout_width="@dimen/icon_title_size"
             android:layout_height="@dimen/icon_title_size"
-            android:layout_marginEnd="@dimen/margin_request"
+            android:layout_marginStart="16dp"
             app:layout_constraintBottom_toBottomOf="@+id/added_view"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/added_view"
             app:layout_constraintTop_toTopOf="@+id/added_view"
             app:srcCompat="@drawable/ic_fav_remove" />
 
@@ -43,7 +43,7 @@
             android:id="@+id/recycler_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="8dp"
             android:minHeight="600dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

@@ -4,8 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/swipe_layout"
     android:layout_width="match_parent"
-    android:layout_height="150dp"
-    android:layout_marginBottom="20dp"
+    android:layout_height="140dp"
     app:dragEdge="right"
     app:mode="same_level">
 
@@ -13,14 +12,13 @@
         android:id="@+id/delete_layout"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
-        android:background="#ffcc0000">
+        android:background="@color/red">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:background="@android:color/holo_red_dark"
-            android:padding="10dp"
+            android:padding="16dp"
             android:text="@string/remove"
             android:textColor="@android:color/white"
             android:textSize="18sp"
@@ -30,14 +28,16 @@
     <FrameLayout
         android:id="@+id/front_layout"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
 
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginEnd="10dp"
-            app:cardCornerRadius="20dp"
-            app:cardUseCompatPadding="true">
+            app:cardCornerRadius="16dp"
+            app:cardUseCompatPadding="true"
+            app:contentPadding="16dp">
 
             <RelativeLayout
                 android:layout_width="match_parent"
@@ -48,7 +48,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_centerVertical="true"
-                    android:layout_marginStart="15dp"
                     android:gravity="center"
                     android:orientation="vertical">
 
@@ -57,7 +56,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textColor="@color/colorPrimary"
-                        android:textSize="40sp"
+                        android:textSize="36sp"
+                        android:textStyle="bold"
                         tools:text="14" />
 
                     <TextView
@@ -65,17 +65,18 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textColor="@color/pink"
-                        android:textSize="25sp"
+                        android:textSize="20sp"
                         tools:text="APR" />
                 </LinearLayout>
 
                 <View
                     android:id="@+id/view"
-                    android:layout_width="2dp"
-                    android:layout_height="70dp"
-                    android:layout_centerVertical="true"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
+                    android:layout_width="1dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginEnd="16dp"
+                    android:layout_marginBottom="8dp"
                     android:layout_toEndOf="@id/llDate"
                     android:background="@color/colorPrimary" />
 
@@ -84,8 +85,6 @@
                     style="@style/TextAppearance.MaterialComponents.Headline6"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:layout_marginEnd="5dp"
                     android:layout_toEndOf="@id/view"
                     android:ellipsize="end"
                     android:maxLines="2"
@@ -98,9 +97,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_below="@id/title"
-                    android:layout_marginTop="3dp"
-                    android:layout_marginEnd="5dp"
-                    android:layout_marginBottom="10dp"
+                    android:layout_marginTop="4dp"
                     android:layout_toEndOf="@id/view"
                     android:ellipsize="end"
                     tools:text="Message" />
