@@ -12,4 +12,9 @@
     <string name="float_button_main_text">Mostrar menu</string>
     <string name="title_my_requests">Mis Pendientes</string>
     <string name="added_date_format">\'Publicado el\' dd \'de\' MMMM \'de\' yyyy \'a las\' HH:mm</string>
+    <string name="terms_label">Términos de Uso</string>
+    <string name="faq_label">Preguntas frecuentes</string>
+    <string name="ayudapy_label">Visitar ayudapy.org</string>
+    <string name="license">El código fuente de esta aplicación está disponible bajo licencia GPLv3</string>
+    <string name="gitlab">Revisá el código en GitLab</string>
 </resources>
