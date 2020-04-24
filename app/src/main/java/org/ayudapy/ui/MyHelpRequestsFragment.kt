@@ -58,7 +58,7 @@ class MyHelpRequestsFragment : BottomSheetDialogFragment() {
         })
     }
 
-    private class HelpItemsAdapter(val onDeleteItemListener: (HelpItem) -> Unit) :
+    private inner class HelpItemsAdapter(val onDeleteItemListener: (HelpItem) -> Unit) :
         RecyclerView.Adapter<HelpItemViewHolder>() {
 
         private val viewBinderHelper =
@@ -97,6 +97,10 @@ class MyHelpRequestsFragment : BottomSheetDialogFragment() {
                 notifyItemRemoved(position)
             }
 
+            holder.cardView.setOnClickListener {
+                HelpRequestFragment.newInstance(helpItem.id).show(childFragmentManager, "")
+            }
+
             // Save/restore the open/close state.
             // You need to provide a String id which uniquely defines the data object.
             viewBinderHelper.bind(holder.swipeRevealLayout, helpItem.id.toString());
@@ -119,9 +123,10 @@ class MyHelpRequestsFragment : BottomSheetDialogFragment() {
         }
     }
 
-    private class HelpItemViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+    private inner class HelpItemViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val swipeRevealLayout: SwipeRevealLayout = itemView.findViewById(R.id.swipe_layout)
         val deleteLayout: FrameLayout = itemView.findViewById(R.id.delete_layout)
+        val cardView: FrameLayout = itemView.findViewById(R.id.card_view)
         val title: TextView = itemView.findViewById(R.id.title)
         val message: TextView = itemView.findViewById(R.id.message_view)
         val day: TextView = itemView.findViewById(R.id.date_day)
