@@ -196,7 +196,8 @@
                 android:layout_height="wrap_content"
                 android:visibility="visible"
                 app:constraint_referenced_ids="added_view,title_view,message_view,address_label,address_view,
-                    address_button,name_label,name_view,phone_button,favorites_button,completed_button" />
+                    address_button,name_label,name_view,phone_button,favorites_button,completed_button,share_label,
+                    share_text,share_button" />
 
             <ProgressBar
                 android:id="@+id/progressBar"
