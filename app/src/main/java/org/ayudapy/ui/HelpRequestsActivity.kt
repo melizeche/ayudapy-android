@@ -48,6 +48,7 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
 
     private var helpRequests: HelpRequests? = null
     private var helpItems: List<HelpItem> = emptyList()
+    private var cache: MutableList<Int> = mutableListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -139,17 +140,20 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         if (helpRequests == null) {
             return
         }
-        map.clear()
         val ids = helpItems.map { it.id }
         for (feature in helpRequests?.features!!) {
             val id = feature.properties.pk
-            val title = feature.properties.name
-            val position = feature.geometry.coordinates
-            val location = LatLng(position[1], position[0])
-            val resId = if (ids.contains(id)) R.drawable.pin_fav else R.drawable.pin
-            val bitmap = BitmapDescriptorFactory.fromResource(resId)
-            val marker = map.addMarker(MarkerOptions().position(location).title(title).icon(bitmap))
-            marker.tag = id
+            if (!cache.contains(id)) {
+                cache.add(id)
+                val title = feature.properties.name
+                val position = feature.geometry.coordinates
+                val location = LatLng(position[1], position[0])
+                val resId = if (ids.contains(id)) R.drawable.pin_fav else R.drawable.pin
+                val bitmap = BitmapDescriptorFactory.fromResource(resId)
+                val marker = map.addMarker(MarkerOptions().position(location).title(title).icon(bitmap))
+                marker.tag = id
+                continue
+            }
         }
     }
 
