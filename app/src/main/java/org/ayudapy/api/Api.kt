@@ -11,6 +11,6 @@ interface Api {
     suspend fun getHelpRequests(@Query("in_bbox") boundaryBox: String): HelpRequests
 
     @GET("helprequests/{pk}")
-    fun getHelpRequest(@Path("pk") primaryKey: Int): Call<HelpRequest>
+    suspend fun getHelpRequest(@Path("pk") primaryKey: Int): HelpRequest
 }
 

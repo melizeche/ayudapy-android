@@ -39,7 +39,7 @@ class MyHelpRequestsFragment : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         recycler_view.adapter = adapter
         recycler_view.layoutManager = LinearLayoutManager(requireContext())
-        dao.observeAll().observe(viewLifecycleOwner, Observer {
+        dao.getHelpItems().observe(viewLifecycleOwner, Observer {
             adapter.setHelpItems(it)
             adapter.notifyDataSetChanged()
         })
@@ -75,8 +75,8 @@ class MyHelpRequestsFragment : BottomSheetDialogFragment() {
 
         init {
             itemView.setOnClickListener {
-                val pk = helpItem.id
-                HelpRequestFragment.newInstance(pk).show(childFragmentManager, "request_fragment")
+                val helpItemId = helpItem.id
+                HelpRequestFragment.newInstance(helpItemId).show(childFragmentManager, "")
             }
         }
     }

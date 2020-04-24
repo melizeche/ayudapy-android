@@ -11,14 +11,12 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.checkSelfPermission
 import androidx.databinding.DataBindingUtil
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.coroutines.launch
 import org.ayudapy.R
 import org.ayudapy.api.ApiBuilder
-import org.ayudapy.api.ApiCallback
 import org.ayudapy.api.HelpRequest
 import org.ayudapy.databinding.FragmentRequestBinding
 import org.ayudapy.db.AppDatabase
@@ -29,10 +27,10 @@ import java.util.*
 class HelpRequestFragment : BottomSheetDialogFragment() {
 
     companion object {
-        fun newInstance(pk: Int): HelpRequestFragment {
+        fun newInstance(helpItemId: Int): HelpRequestFragment {
             val fragment = HelpRequestFragment()
             val arguments = Bundle()
-            arguments.putInt("pk", pk)
+            arguments.putInt("helpItemId", helpItemId)
             fragment.arguments = arguments
             return fragment
         }
@@ -40,16 +38,17 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
 
     private val permission = Manifest.permission.CALL_PHONE
 
-    private var pk: Int = 0
     private lateinit var binding: FragmentRequestBinding
 
     private val api = ApiBuilder.build()
     private val dao = AppDatabase.get().helpItemDao()
+
+    private var helpItemId: Int = 0
     private var helpItem: HelpItem? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        pk = arguments?.getInt("pk")!!
+        helpItemId = arguments?.getInt("helpItemId")!!
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -59,12 +58,10 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         binding.phoneButton.setOnClickListener { checkCallPermission() }
         binding.addressButton.setOnClickListener { getDirections() }
         binding.favoritesButton.setOnClickListener {
-            if (helpItem == null) {
-                lifecycleScope.launch {
+            lifecycleScope.launch {
+                if (helpItem == null) {
                     dao.insert(HelpItem(binding.helpRequest!!))
-                }
-            } else {
-                lifecycleScope.launch {
+                } else {
                     dao.delete(helpItem!!)
                 }
             }
@@ -74,18 +71,27 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        api.getHelpRequest(pk).enqueue(ApiCallback<HelpRequest>("HelpRequestFragment") { request ->
-            formatDate(request)
-            binding.helpRequestGroup.visibility = View.VISIBLE
-            binding.progressBar.visibility = View.INVISIBLE
-            binding.helpRequest = request
-        })
-        dao.observe(pk).observe(viewLifecycleOwner, Observer { item ->
+        lifecycleScope.launch {
+            val request = api.getHelpRequest(helpItemId)
+            updateUi(request)
+        }
+        dao.getHelpItem(helpItemId).observe(viewLifecycleOwner, Observer { item ->
             helpItem = item
-            val id = if (item != null) R.drawable.ic_fav_remove else R.drawable.ic_fav_add
-            val drawable = ContextCompat.getDrawable(requireContext(), id)
-            binding.favoritesButton.setCompoundDrawablesWithIntrinsicBounds(null, drawable, null, null)
+            updateUi(item)
         })
+    }
+
+    private fun updateUi(request: HelpRequest) {
+        formatDate(request)
+        binding.helpRequest = request
+        binding.helpRequestGroup.visibility = View.VISIBLE
+        binding.progressBar.visibility = View.INVISIBLE
+    }
+
+    private fun updateUi(item: HelpItem?) {
+        val id = if (item != null) R.drawable.ic_fav_remove else R.drawable.ic_fav_add
+        val drawable = ContextCompat.getDrawable(requireContext(), id)
+        binding.favoritesButton.setCompoundDrawablesWithIntrinsicBounds(null, drawable, null, null)
     }
 
     private fun formatDate(helpRequest: HelpRequest) {

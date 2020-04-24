@@ -48,7 +48,13 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
 
     private var helpRequests: HelpRequests? = null
     private var helpItems: List<HelpItem> = emptyList()
-    private var cache: MutableList<Int> = mutableListOf()
+
+    // I don't want to redraw the same markers again and again on top of each other, I don't know if the Google Maps
+    // SDK somehow optimizes the process. That's why I keep a list of all the markers that where drawn in the last api
+    // request, when I do a new api request I draw all the markers to reflect the possible changes (added to favorites,
+    // removed from favorites or marked as completed) and finally I remove the markers that where added in the previous
+    // api request, that where cached in this list.
+    private var cached: MutableList<Marker> = mutableListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,7 +80,7 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         val fragment = supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
         fragment.getMapAsync(this)
 
-        dao.observeAll().observe(this, Observer { items ->
+        dao.getHelpItems().observe(this, Observer { items ->
             helpItems = items
             showMarkers()
         })
@@ -140,21 +146,21 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         if (helpRequests == null) {
             return
         }
+        val cache = mutableListOf<Marker>()
         val ids = helpItems.map { it.id }
         for (feature in helpRequests?.features!!) {
             val id = feature.properties.pk
-            if (!cache.contains(id)) {
-                cache.add(id)
-                val title = feature.properties.name
-                val position = feature.geometry.coordinates
-                val location = LatLng(position[1], position[0])
-                val resId = if (ids.contains(id)) R.drawable.pin_fav else R.drawable.pin
-                val bitmap = BitmapDescriptorFactory.fromResource(resId)
-                val marker = map.addMarker(MarkerOptions().position(location).title(title).icon(bitmap))
-                marker.tag = id
-                continue
-            }
+            val title = feature.properties.name
+            val position = feature.geometry.coordinates
+            val location = LatLng(position[1], position[0])
+            val resId = if (ids.contains(id)) R.drawable.pin_fav else R.drawable.pin
+            val bitmap = BitmapDescriptorFactory.fromResource(resId)
+            val marker = map.addMarker(MarkerOptions().position(location).title(title).icon(bitmap))
+            marker.tag = id
+            cache.add(marker)
         }
+        cached.forEach { marker -> marker.remove() }
+        cached.addAll(cache)
     }
 
     override fun onCameraMoveStarted(p0: Int) {
@@ -163,8 +169,8 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
     }
 
     override fun onMarkerClick(marker: Marker?): Boolean {
-        val pk = marker?.tag as Int
-        HelpRequestFragment.newInstance(pk).show(supportFragmentManager, "request_fragment")
+        val helpItemId = marker?.tag as Int
+        HelpRequestFragment.newInstance(helpItemId).show(supportFragmentManager, "")
         return true
     }
 }

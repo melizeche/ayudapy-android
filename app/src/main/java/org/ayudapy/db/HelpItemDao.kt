@@ -6,17 +6,14 @@ import androidx.room.*
 @Dao
 interface HelpItemDao {
 
-    @Insert
-    suspend fun insert(item: HelpItem)
-
     @Query("SELECT * FROM helpitem")
-    suspend fun getAll(): List<HelpItem>
-
-    @Query("SELECT * FROM helpitem")
-    fun observeAll(): LiveData<List<HelpItem>>
+    fun getHelpItems(): LiveData<List<HelpItem>>
 
     @Query("SELECT * FROM helpitem WHERE id = :id")
-    fun observe(id: Int): LiveData<HelpItem?>
+    fun getHelpItem(id: Int): LiveData<HelpItem?>
+
+    @Insert
+    suspend fun insert(item: HelpItem)
 
     @Update
     suspend fun update(item: HelpItem)
