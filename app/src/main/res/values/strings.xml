@@ -3,7 +3,7 @@
     <string name="address_label">Dirección</string>
     <string name="address_button">Cómo Llegar</string>
     <string name="name_label">Contacto</string>
-    <string name="favorites_button">Agregar a Mis Pendientes</string>
+    <string name="favorites_button">Agregar a Mis \n Pendientes</string>
     <string name="favorites_button_remove">Quitar de Mis Pendientes</string>
     <string name="completed_button">Completado</string>
     <string name="float_button_text_pending">Pendientes</string>
@@ -18,4 +18,7 @@
     <string name="license">El código fuente de esta aplicación está disponible bajo licencia GPLv3</string>
     <string name="gitlab">Revisá el código en GitLab</string>
     <string name="remove">Eliminar</string>
+    <string name="share_label">Compartir</string>
+    <string name="share_text">Ayudale a %1$s para que su pedido llegue a más personas compartiendo en tus redes sociales</string>
+    <string name="share_app">%1$s necesita de nuestra ayuda! \n #ayudapy #android \n https://ayudapy.org/pedidos/%2$s</string>
 </resources>

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -66,6 +67,8 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
                 }
             }
         }
+        binding.shareButton.setOnClickListener({ shareIntent()})
+
         return binding.root
     }
 
@@ -79,6 +82,8 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
             helpItem = item
             updateUi(item)
         })
+
+
     }
 
     private fun updateUi(request: HelpRequest) {
@@ -86,6 +91,9 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         binding.helpRequest = request
         binding.helpRequestGroup.visibility = View.VISIBLE
         binding.progressBar.visibility = View.INVISIBLE
+        var delimiter = " "
+        val parts = binding.helpRequest!!.name.split(delimiter)
+        binding.shareText.text  = getString(R.string.share_text,parts[0])
     }
 
     private fun updateUi(item: HelpItem?) {
@@ -130,5 +138,16 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         val number = binding.helpRequest!!.phone
         val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel: $number"))
         startActivity(intent)
+    }
+
+    private fun shareIntent(){
+        var delimiter = " "
+        val parts = binding.helpRequest!!.name.split(delimiter)
+        val shareIntent = Intent()
+        val extraText = getString(R.string.share_app,parts[0],""+binding.helpRequest!!.id)
+        shareIntent.action = Intent.ACTION_SEND
+        shareIntent.type="text/plain"
+        shareIntent.putExtra(Intent.EXTRA_TEXT, extraText);
+        startActivity(Intent.createChooser(shareIntent,"Share via"))
     }
 }
