@@ -1,4 +1,4 @@
-package org.ayudapy.ui
+package org.ayudapy.ui.activity
 
 import android.annotation.SuppressLint
 import android.net.http.SslError
@@ -11,11 +11,11 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.ProgressBar
 import androidx.appcompat.app.AppCompatActivity
-import kotlinx.android.synthetic.main.activity_web_show.*
+import kotlinx.android.synthetic.main.activity_webview.*
 import org.ayudapy.R
 
 
-class WebShowActivity : AppCompatActivity() {
+class WebviewActivity : AppCompatActivity() {
 
     companion object {
         const val PAGE_URL = "pageUrl"
@@ -26,7 +26,7 @@ class WebShowActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_web_show)
+        setContentView(R.layout.activity_webview)
         pageUrl = intent.getStringExtra(PAGE_URL) ?: throw IllegalStateException("field $PAGE_URL missing in Intent")
         initWebView()
         setWebClient()

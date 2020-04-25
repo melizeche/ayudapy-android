@@ -23,8 +23,8 @@
     </style>
 
     <style name="CustomButton" parent="Widget.MaterialComponents.Button">
-        <item name="android:padding">16dp</item>
-        <item name="cornerRadius">16dp</item>
+        <item name="android:padding">12dp</item>
+        <item name="cornerRadius">12dp</item>
     </style>
 
     <style name="BottomDialogFragmentBar">

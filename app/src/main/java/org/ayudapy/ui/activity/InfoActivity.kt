@@ -1,4 +1,4 @@
-package org.ayudapy.ui
+package org.ayudapy.ui.activity
 
 import android.content.Intent
 import android.os.Bundle
@@ -18,7 +18,7 @@ class InfoActivity : AppCompatActivity() {
     }
 
     private fun startWeb(url: String) {
-        val intent = Intent(this, WebShowActivity::class.java).apply {
+        val intent = Intent(this, WebviewActivity::class.java).apply {
             putExtra("pageUrl", url)
         }
         startActivity(intent)

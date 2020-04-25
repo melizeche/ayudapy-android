@@ -6,7 +6,7 @@ import androidx.room.PrimaryKey
 import org.ayudapy.api.HelpRequest
 
 @Entity
-data class HelpItem(
+data class SavedItem(
     @PrimaryKey var id: Int,
     var title: String,
     var message: String,
@@ -17,8 +17,7 @@ data class HelpItem(
     var latitude: Double,
     var longitud: Double,
     var active: Boolean,
-    var added: String,
-    var completed: Boolean
+    var added: String
 ) {
     @Ignore
     constructor(helpRequest: HelpRequest) : this(
@@ -32,7 +31,6 @@ data class HelpItem(
         helpRequest.location.coordinates[0],
         helpRequest.location.coordinates[1],
         helpRequest.active,
-        helpRequest.added,
-        false
+        helpRequest.added
     )
 }

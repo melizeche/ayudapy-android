@@ -1,4 +1,4 @@
-package org.ayudapy.ui
+package org.ayudapy.ui.activity
 
 import android.Manifest
 import android.content.Intent
@@ -21,17 +21,18 @@ import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
-import kotlinx.android.synthetic.main.activity_requests.*
+import kotlinx.android.synthetic.main.activity_map.*
 import kotlinx.android.synthetic.main.menu_buttons.*
 import kotlinx.coroutines.launch
 import org.ayudapy.R
 import org.ayudapy.api.ApiBuilder
 import org.ayudapy.api.HelpRequests
 import org.ayudapy.db.AppDatabase
-import org.ayudapy.db.HelpItem
+import org.ayudapy.ui.fragment.HelpRequestFragment
+import org.ayudapy.ui.fragment.SavedItemsFragment
 
 
-class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListener, OnCameraMoveStartedListener,
+class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListener, OnCameraMoveStartedListener,
     OnMarkerClickListener {
 
     private val permission = Manifest.permission.ACCESS_FINE_LOCATION
@@ -42,10 +43,11 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
     private lateinit var map: GoogleMap
 
     private var api = ApiBuilder.build()
-    private val dao = AppDatabase.get().helpItemDao()
+    private val dao = AppDatabase.get().appDao()
 
     private var helpRequests: HelpRequests? = null
-    private var helpItems: List<HelpItem> = emptyList()
+    private var savedItemIds: List<Int> = emptyList()
+    private var completedItemIds: List<Int> = emptyList()
 
     // I don't want to redraw the same markers again and again on top of each other, I don't know if the Google Maps
     // SDK somehow optimizes the process. That's why I keep a list of all the markers that where drawn in the last api
@@ -56,7 +58,7 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_requests)
+        setContentView(R.layout.activity_map)
 
         menu_fab.setOnClickListener {
             menu_fab.animate().scaleX(0f).scaleY(0f)
@@ -68,11 +70,11 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         }
 
         favs_button.setOnClickListener {
-            MyHelpRequestsFragment.newInstance().show(supportFragmentManager, "request_fragment")
+            SavedItemsFragment.newInstance().show(supportFragmentManager, "request_fragment")
         }
 
         help_text.setOnClickListener {
-            val intent = Intent(this, WebShowActivity::class.java).apply {
+            val intent = Intent(this, WebviewActivity::class.java).apply {
                 putExtra("pageUrl", "https://ayudapy.org/recibir")
             }
             startActivity(intent)
@@ -81,8 +83,13 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         val fragment = supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
         fragment.getMapAsync(this)
 
-        dao.getHelpItems().observe(this, Observer { items ->
-            helpItems = items
+        dao.getSavedItems().observe(this, Observer { items ->
+            savedItemIds = items.map { it.id }
+            showMarkers()
+        })
+
+        dao.getCompletedItems().observe(this, Observer { items ->
+            completedItemIds = items.map { it.id }
             showMarkers()
         })
     }
@@ -148,13 +155,12 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
             return
         }
         val cache = mutableListOf<Marker>()
-        val ids = helpItems.map { it.id }
         for (feature in helpRequests?.features!!) {
             val id = feature.properties.pk
             val title = feature.properties.name
             val position = feature.geometry.coordinates
             val location = LatLng(position[1], position[0])
-            val resId = if (ids.contains(id)) R.drawable.pin_fav else R.drawable.pin
+            val resId = getDrawableId(id)
             val bitmap = BitmapDescriptorFactory.fromResource(resId)
             val marker = map.addMarker(MarkerOptions().position(location).title(title).icon(bitmap))
             marker.tag = id
@@ -164,14 +170,22 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraId
         cached.addAll(cache)
     }
 
+    private fun getDrawableId(id: Int): Int {
+        return when {
+            completedItemIds.contains(id) -> R.drawable.pin_checked
+            savedItemIds.contains(id) -> R.drawable.pin_fav
+            else -> R.drawable.pin
+        }
+    }
+
     override fun onCameraMoveStarted(p0: Int) {
         menu_layout.animate().scaleX(0f).scaleY(0f)
         menu_fab.animate().scaleX(1f).scaleY(1f)
     }
 
     override fun onMarkerClick(marker: Marker?): Boolean {
-        val helpItemId = marker?.tag as Int
-        HelpRequestFragment.newInstance(helpItemId).show(supportFragmentManager, "")
+        val id = marker?.tag as Int
+        HelpRequestFragment.newInstance(id).show(supportFragmentManager, "")
         return true
     }
 }
