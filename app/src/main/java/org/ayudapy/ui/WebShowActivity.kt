@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.net.http.SslError
 import android.os.Bundle
 import android.view.KeyEvent
+import android.webkit.GeolocationPermissions.Callback
 import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -59,6 +60,10 @@ class WebShowActivity : AppCompatActivity() {
                 if (newProgress == MAX_PROGRESS) {
                     progressBar.visibility = ProgressBar.GONE
                 }
+            }
+            override fun onGeolocationPermissionsShowPrompt(
+                origin: String?,callback: Callback) {
+                callback.invoke(origin, true, false)
             }
         }
     }
