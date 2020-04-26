@@ -24,4 +24,5 @@
     <string name="share_text">Ayudale a %1$s para que su pedido llegue a más personas compartiendo en tus redes sociales</string>
     <string name="share_app">%1$s necesita de nuestra ayuda!\n#ayudapy #android\nhttps://ayudapy.org/pedidos/%2$s</string>
     <string name="share_via">Compartir en</string>
+    <string name="marder_title">¡Hola! Soy %s</string>
 </resources>

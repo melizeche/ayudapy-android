@@ -157,7 +157,8 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListene
         val cache = mutableListOf<Marker>()
         for (feature in helpRequests?.features!!) {
             val id = feature.properties.pk
-            val title = feature.properties.name
+            val name = feature.properties.name.split(" ")[0]
+            val title = getString(R.string.marder_title, name)
             val position = feature.geometry.coordinates
             val location = LatLng(position[1], position[0])
             val resId = getDrawableId(id)
@@ -184,6 +185,7 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListene
     }
 
     override fun onMarkerClick(marker: Marker?): Boolean {
+        marker?.showInfoWindow()
         val id = marker?.tag as Int
         HelpRequestFragment.newInstance(id).show(supportFragmentManager, "")
         return true
