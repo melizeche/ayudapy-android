@@ -15,7 +15,7 @@
     <string name="terms_label">Términos de Uso</string>
     <string name="faq_label">Preguntas frecuentes</string>
     <string name="ayudapy_label">Visitar ayudapy.org</string>
-    <string name="license">El código fuente de esta aplicación está disponible bajo licencia GPLv3</string>
+    <string name="license">El código fuente de esta aplicación está disponible bajo licencia MIT</string>
     <string name="gitlab">Revisá el código en GitLab</string>
     <string name="remove">Eliminar</string>
     <string name="mark_completed">Marcar como listo</string>
