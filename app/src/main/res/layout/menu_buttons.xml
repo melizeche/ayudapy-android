@@ -51,8 +51,8 @@
 
     <ImageButton
         android:id="@+id/help_button"
-        android:layout_width="88dp"
-        android:layout_height="88dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:background="@drawable/ic_help"
         android:elevation="4dp"
         app:layout_constraintEnd_toEndOf="parent"
