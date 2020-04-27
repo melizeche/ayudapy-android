@@ -18,7 +18,7 @@ class InfoActivity : AppCompatActivity() {
     }
 
     private fun startWeb(url: String) {
-        val intent = Intent(this, WebviewActivity::class.java).apply {
+        val intent = Intent(this, WebViewActivity::class.java).apply {
             putExtra("pageUrl", url)
         }
         startActivity(intent)

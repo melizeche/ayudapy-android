@@ -1,12 +1,11 @@
 package org.ayudapy.ui.activity
 
 import android.annotation.SuppressLint
-import android.net.http.SslError
 import android.os.Bundle
 import android.view.KeyEvent
 import android.webkit.GeolocationPermissions.Callback
-import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.ProgressBar
@@ -15,7 +14,7 @@ import kotlinx.android.synthetic.main.activity_webview.*
 import org.ayudapy.R
 
 
-class WebviewActivity : AppCompatActivity() {
+class WebViewActivity : AppCompatActivity() {
 
     companion object {
         const val PAGE_URL = "pageUrl"
@@ -41,8 +40,8 @@ class WebviewActivity : AppCompatActivity() {
         webView.settings.domStorageEnabled = true
 
         webView.webViewClient = object : WebViewClient() {
-            override fun onReceivedSslError(view: WebView?, handler: SslErrorHandler?, error: SslError?) {
-                handler?.proceed()
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                return false
             }
         }
     }

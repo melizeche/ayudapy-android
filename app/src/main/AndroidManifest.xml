@@ -26,7 +26,7 @@
             </intent-filter>
         </activity>
         <activity android:name="org.ayudapy.ui.activity.InfoActivity" />
-        <activity android:name="org.ayudapy.ui.activity.WebviewActivity" />
+        <activity android:name="org.ayudapy.ui.activity.WebViewActivity" />
 
     </application>
 </manifest>

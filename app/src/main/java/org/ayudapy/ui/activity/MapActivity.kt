@@ -74,7 +74,7 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListene
         }
 
         help_text.setOnClickListener {
-            val intent = Intent(this, WebviewActivity::class.java).apply {
+            val intent = Intent(this, WebViewActivity::class.java).apply {
                 putExtra("pageUrl", "https://ayudapy.org/recibir")
             }
             startActivity(intent)
