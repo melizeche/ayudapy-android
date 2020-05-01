@@ -5,9 +5,11 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.checkSelfPermission
 import androidx.core.graphics.drawable.DrawableCompat
@@ -23,6 +25,7 @@ import org.ayudapy.databinding.FragmentHelpRequestBinding
 import org.ayudapy.db.AppDatabase
 import org.ayudapy.db.CompletedItem
 import org.ayudapy.db.SavedItem
+import retrofit2.HttpException
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -70,7 +73,18 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         lifecycleScope.launch {
             val request = api.getHelpRequest(itemId)
-            updateUi(request)
+            try {
+                if (request.isSuccessful) {
+                    request.body()?.let { updateUi(it) }
+                } else {
+                    Toast.makeText(context ,"Error: ${request.code()}", Toast.LENGTH_LONG).show()
+                }
+            } catch (e: HttpException) {
+                Toast.makeText(context ,"Exception ${e.message}", Toast.LENGTH_LONG).show()
+            } catch (e: Throwable) {
+                Toast.makeText(context ,"Ooops: Something else went wrong", Toast.LENGTH_LONG).show()
+            }
+
         }
         dao.getSavedItem(itemId).observe(viewLifecycleOwner, Observer { item ->
             savedItem = item

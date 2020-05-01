@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Bundle
 import android.os.Looper
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.app.ActivityCompat.checkSelfPermission
@@ -30,6 +31,7 @@ import org.ayudapy.api.HelpRequests
 import org.ayudapy.db.AppDatabase
 import org.ayudapy.ui.fragment.HelpRequestFragment
 import org.ayudapy.ui.fragment.SavedItemsFragment
+import retrofit2.HttpException
 
 
 class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListener, OnCameraMoveStartedListener,
@@ -145,8 +147,19 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListene
         val sw = map.projection.visibleRegion.latLngBounds.southwest
         val box = "${ne.longitude},${ne.latitude},${sw.longitude},${sw.latitude}"
         lifecycleScope.launch {
-            helpRequests = api.getHelpRequests(box)
-            showMarkers()
+            val response = api.getHelpRequests(box)
+            try {
+                if (response.isSuccessful) {
+                    helpRequests = response.body()
+                    showMarkers()
+                } else {
+                    Toast.makeText(applicationContext ,"Error: ${response.code()}", Toast.LENGTH_LONG).show()
+                }
+            } catch (e: HttpException) {
+                Toast.makeText(applicationContext ,"Exception ${e.message}", Toast.LENGTH_LONG).show()
+            } catch (e: Throwable) {
+                Toast.makeText(applicationContext ,"Ooops: Something else went wrong", Toast.LENGTH_LONG).show()
+            }
         }
     }
 
