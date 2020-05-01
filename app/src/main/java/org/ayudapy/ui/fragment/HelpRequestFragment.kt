@@ -1,15 +1,16 @@
 package org.ayudapy.ui.fragment
 
 import android.Manifest
+import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.checkSelfPermission
 import androidx.core.graphics.drawable.DrawableCompat
@@ -77,12 +78,13 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
                 if (request.isSuccessful) {
                     request.body()?.let { updateUi(it) }
                 } else {
-                    Toast.makeText(context ,"Error: ${request.code()}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, "Error: ${request.code()}", Toast.LENGTH_LONG).show()
                 }
             } catch (e: HttpException) {
-                Toast.makeText(context ,"Exception ${e.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Exception ${e.message}", Toast.LENGTH_LONG).show()
             } catch (e: Throwable) {
-                Toast.makeText(context ,"Ooops: Something else went wrong", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Ooops: Something else went wrong", Toast.LENGTH_LONG)
+                    .show()
             }
 
         }
@@ -180,11 +182,24 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
     }
 
     private fun addOrRemoveCompleted() {
-        lifecycleScope.launch {
-            if (completedItem == null) {
-                dao.insert(CompletedItem(itemId))
-            } else {
-                dao.delete(completedItem!!)
+        context?.let {
+            with(AlertDialog.Builder(it))
+            {
+                setTitle("AyudaPY")
+                setMessage("Querés marcar este pedido como completado?")
+                setPositiveButton(android.R.string.yes) { _: DialogInterface, _: Int ->
+                    lifecycleScope.launch {
+                        if (completedItem == null) {
+                            dao.insert(CompletedItem(itemId))
+                        } else {
+                            dao.delete(completedItem!!)
+                        }
+                    }
+                }
+                setNegativeButton(android.R.string.no) { _: DialogInterface, _: Int ->
+                    dismiss()
+                }
+                show()
             }
         }
     }
