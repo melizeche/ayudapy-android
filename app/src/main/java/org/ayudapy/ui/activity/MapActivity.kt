@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Bundle
 import android.os.Looper
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.app.ActivityCompat.checkSelfPermission
@@ -60,6 +61,7 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListene
         setContentView(R.layout.activity_map)
 
         menu_fab.setOnClickListener {
+            menu_layout.visibility = View.VISIBLE
             menu_fab.animate().scaleX(0f).scaleY(0f)
             menu_layout.animate().scaleX(1f).scaleY(1f)
         }
@@ -181,6 +183,7 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListene
     override fun onCameraMoveStarted(p0: Int) {
         menu_layout.animate().scaleX(0f).scaleY(0f)
         menu_fab.animate().scaleX(1f).scaleY(1f)
+        menu_layout.visibility = View.GONE
     }
 
     override fun onMarkerClick(marker: Marker?): Boolean {
