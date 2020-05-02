@@ -6,12 +6,10 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Bundle
 import android.os.Looper
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.app.ActivityCompat.checkSelfPermission
 import androidx.lifecycle.Observer
-import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.location.*
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -24,14 +22,13 @@ import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
 import kotlinx.android.synthetic.main.activity_map.*
 import kotlinx.android.synthetic.main.menu_buttons.*
-import kotlinx.coroutines.launch
 import org.ayudapy.R
 import org.ayudapy.api.ApiBuilder
+import org.ayudapy.api.ApiCallback
 import org.ayudapy.api.HelpRequests
 import org.ayudapy.db.AppDatabase
 import org.ayudapy.ui.fragment.HelpRequestFragment
 import org.ayudapy.ui.fragment.SavedItemsFragment
-import retrofit2.HttpException
 
 
 class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListener, OnCameraMoveStartedListener,
@@ -146,21 +143,10 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListene
         val ne = map.projection.visibleRegion.latLngBounds.northeast
         val sw = map.projection.visibleRegion.latLngBounds.southwest
         val box = "${ne.longitude},${ne.latitude},${sw.longitude},${sw.latitude}"
-        lifecycleScope.launch {
-            val response = api.getHelpRequests(box)
-            try {
-                if (response.isSuccessful) {
-                    helpRequests = response.body()
-                    showMarkers()
-                } else {
-                    Toast.makeText(applicationContext ,"Error: ${response.code()}", Toast.LENGTH_LONG).show()
-                }
-            } catch (e: HttpException) {
-                Toast.makeText(applicationContext ,"Exception ${e.message}", Toast.LENGTH_LONG).show()
-            } catch (e: Throwable) {
-                Toast.makeText(applicationContext ,"Ooops: Something else went wrong", Toast.LENGTH_LONG).show()
-            }
-        }
+        api.getHelpRequests(box).enqueue(ApiCallback<HelpRequests>(this) {
+            helpRequests = it
+            showMarkers()
+        })
     }
 
     private fun showMarkers() {

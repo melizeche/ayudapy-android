@@ -9,7 +9,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.checkSelfPermission
@@ -21,12 +20,12 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.coroutines.launch
 import org.ayudapy.R
 import org.ayudapy.api.ApiBuilder
+import org.ayudapy.api.ApiCallback
 import org.ayudapy.api.HelpRequest
 import org.ayudapy.databinding.FragmentHelpRequestBinding
 import org.ayudapy.db.AppDatabase
 import org.ayudapy.db.CompletedItem
 import org.ayudapy.db.SavedItem
-import retrofit2.HttpException
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -72,22 +71,9 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        lifecycleScope.launch {
-            val request = api.getHelpRequest(itemId)
-            try {
-                if (request.isSuccessful) {
-                    request.body()?.let { updateUi(it) }
-                } else {
-                    Toast.makeText(context, "Error: ${request.code()}", Toast.LENGTH_LONG).show()
-                }
-            } catch (e: HttpException) {
-                Toast.makeText(context, "Exception ${e.message}", Toast.LENGTH_LONG).show()
-            } catch (e: Throwable) {
-                Toast.makeText(context, "Ooops: Something else went wrong", Toast.LENGTH_LONG)
-                    .show()
-            }
-
-        }
+        api.getHelpRequest(itemId).enqueue(ApiCallback<HelpRequest>(requireContext()) { item ->
+            updateUi(item)
+        })
         dao.getSavedItem(itemId).observe(viewLifecycleOwner, Observer { item ->
             savedItem = item
             updateUi(item)
