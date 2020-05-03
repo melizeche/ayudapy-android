@@ -1,5 +1,8 @@
 package org.ayudapy.api
 
+import java.text.SimpleDateFormat
+import java.util.*
+
 data class HelpRequest(
     var id: Int,
     var title: String,
@@ -12,4 +15,8 @@ data class HelpRequest(
     var active: Boolean,
     var added: String,
     var addedFormatted: String = "" // added to avoid lose the 'added' value with formatting
-)
+) {
+    companion object {
+        fun dateFormat(): SimpleDateFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSSZZZZZ", Locale.getDefault())
+    }
+}

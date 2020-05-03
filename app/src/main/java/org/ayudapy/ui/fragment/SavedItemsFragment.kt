@@ -1,6 +1,5 @@
 package org.ayudapy.ui.fragment
 
-import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -17,6 +16,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.android.synthetic.main.fragment_saved_items.*
 import kotlinx.coroutines.launch
 import org.ayudapy.R
+import org.ayudapy.api.HelpRequest
 import org.ayudapy.db.AppDatabase
 import org.ayudapy.db.SavedItem
 import java.text.SimpleDateFormat
@@ -106,18 +106,15 @@ class SavedItemsFragment : BottomSheetDialogFragment() {
             viewBinderHelper.bind(holder.swipeRevealLayout, item.id.toString());
         }
 
-        @SuppressLint("SimpleDateFormat")
         private fun formatDateDay(date: String): String {
-            val formatAdded = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX", Locale("es", "ES"))
-            val formatOutputDay = SimpleDateFormat("dd")
-            val timestamp = formatAdded.parse(date)?.time
+            val formatOutputDay = SimpleDateFormat("dd", Locale.getDefault())
+            val timestamp = HelpRequest.dateFormat().parse(date)?.time
             return formatOutputDay.format(timestamp)
         }
 
         private fun formatDateMonth(date: String): String {
-            val formatAdded = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX", Locale("es", "ES"))
-            val formatOutputMonth = SimpleDateFormat("MMM", Locale("es", "ES"))
-            val timestamp = formatAdded.parse(date)?.time
+            val formatOutputMonth = SimpleDateFormat("MMM", Locale.getDefault())
+            val timestamp = HelpRequest.dateFormat().parse(date)?.time
             val formatted = formatOutputMonth.format(timestamp)
             return formatted.toUpperCase(Locale.getDefault()).replace(".", "")
         }

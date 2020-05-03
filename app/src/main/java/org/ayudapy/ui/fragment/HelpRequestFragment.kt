@@ -109,9 +109,8 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
     }
 
     private fun formatDate(helpRequest: HelpRequest) {
-        val formatAdded = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSSZZZZZ", Locale("es", "ES"))
-        val formatOutput = SimpleDateFormat(getString(R.string.added_date_format), Locale("es", "ES"))
-        val timestamp = formatAdded.parse(helpRequest.added)?.time
+        val formatOutput = SimpleDateFormat(getString(R.string.added_date_format), Locale.getDefault())
+        val timestamp = HelpRequest.dateFormat().parse(helpRequest.added)?.time
         helpRequest.addedFormatted = formatOutput.format(timestamp)
     }
 
