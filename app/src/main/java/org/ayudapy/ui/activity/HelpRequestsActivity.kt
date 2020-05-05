@@ -104,7 +104,6 @@ class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraMo
         clusterManager = ClusterManager<Item>(this, map)
         clusterManager.renderer = ItemRenderer(this, map, clusterManager)
         clusterManager.setOnClusterItemClickListener(ItemClickListener())
-        clusterManager.setAnimation(false)
         map.setOnCameraIdleListener(clusterManager)
         map.setOnMarkerClickListener(clusterManager)
     }

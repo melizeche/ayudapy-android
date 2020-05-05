@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     package="org.ayudapy">
 
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -7,12 +8,13 @@
 
     <application
         android:name=".AyudaPyApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/AppTheme">
+        android:theme="@style/AppTheme"
+        tools:ignore="AllowBackup">
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
@@ -26,7 +28,9 @@
             </intent-filter>
         </activity>
         <activity android:name="org.ayudapy.ui.activity.InfoActivity" />
-        <activity android:name="org.ayudapy.ui.activity.WebActivity" />
+        <activity
+            android:name="org.ayudapy.ui.activity.WebActivity"
+            android:theme="@style/AppThemeWeb" />
 
     </application>
 </manifest>
