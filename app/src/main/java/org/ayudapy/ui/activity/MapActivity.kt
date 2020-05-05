@@ -1,6 +1,7 @@
 package org.ayudapy.ui.activity
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
@@ -14,13 +15,15 @@ import androidx.lifecycle.Observer
 import com.google.android.gms.location.*
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
-import com.google.android.gms.maps.GoogleMap.*
+import com.google.android.gms.maps.GoogleMap.OnCameraMoveStartedListener
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
+import com.google.maps.android.clustering.ClusterItem
+import com.google.maps.android.clustering.ClusterManager
+import com.google.maps.android.clustering.view.DefaultClusterRenderer
 import kotlinx.android.synthetic.main.activity_map.*
 import kotlinx.android.synthetic.main.menu_buttons.*
 import org.ayudapy.R
@@ -32,15 +35,16 @@ import org.ayudapy.ui.fragment.HelpRequestFragment
 import org.ayudapy.ui.fragment.SavedItemsFragment
 
 
-class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListener, OnCameraMoveStartedListener,
-    OnMarkerClickListener {
+class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraMoveStartedListener {
 
     private val permission = Manifest.permission.ACCESS_FINE_LOCATION
 
     private lateinit var request: LocationRequest
     private lateinit var callback: LocationCallback
     private lateinit var client: FusedLocationProviderClient
+
     private lateinit var map: GoogleMap
+    private lateinit var clusterManager: ItemClusterManager
 
     private var api = ApiBuilder.build()
     private val dao = AppDatabase.get().appDao()
@@ -48,13 +52,7 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListene
     private var helpRequests: HelpRequests? = null
     private var savedItemIds: List<Int> = emptyList()
     private var completedItemIds: List<Int> = emptyList()
-
-    // I don't want to redraw the same markers again and again on top of each other, I don't know if the Google Maps
-    // SDK somehow optimizes the process. That's why I keep a list of all the markers that where drawn in the last api
-    // request, when I do a new api request I draw all the markers to reflect the possible changes (added to favorites,
-    // removed from favorites or marked as completed) and finally I remove the markers that where added in the previous
-    // api request, that where cached in this list.
-    private var cached: MutableList<Marker> = mutableListOf()
+    private var cachedItemIds: MutableList<Int> = mutableListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -97,9 +95,12 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListene
 
     override fun onMapReady(googleMap: GoogleMap) {
         map = googleMap
-        map.setOnCameraIdleListener(this)
-        map.setOnMarkerClickListener(this)
         map.setPadding(0, 120, 0, 0)
+        clusterManager = ItemClusterManager(this, map)
+        clusterManager.renderer = ItemRenderer(this, map, clusterManager)
+        clusterManager.setOnClusterItemClickListener(ItemClickListener())
+        map.setOnCameraIdleListener(clusterManager)
+        map.setOnMarkerClickListener(clusterManager)
         setupLocationRequest()
         setUpLocationButton()
     }
@@ -141,7 +142,7 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListene
         }
     }
 
-    override fun onCameraIdle() {
+    private fun getHelpRequests() {
         val ne = map.projection.visibleRegion.latLngBounds.northeast
         val sw = map.projection.visibleRegion.latLngBounds.southwest
         val box = "${ne.longitude},${ne.latitude},${sw.longitude},${sw.latitude}"
@@ -155,21 +156,20 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListene
         if (helpRequests == null) {
             return
         }
-        val cache = mutableListOf<Marker>()
         for (feature in helpRequests?.features!!) {
             val id = feature.properties.pk
+            if (cachedItemIds.contains(id)) {
+                continue
+            }
+            cachedItemIds.add(id)
             val name = feature.properties.name.split(" ")[0]
             val title = getString(R.string.marder_title, name)
-            val position = feature.geometry.coordinates
-            val location = LatLng(position[1], position[0])
-            val resId = getDrawableId(id)
-            val bitmap = BitmapDescriptorFactory.fromResource(resId)
-            val marker = map.addMarker(MarkerOptions().position(location).title(title).icon(bitmap))
-            marker.tag = id
-            cache.add(marker)
+            val coordinates = feature.geometry.coordinates
+            val position = LatLng(coordinates[1], coordinates[0])
+            val item = Item(id, position, title)
+            clusterManager.addItem(item)
         }
-        cached.forEach { marker -> marker.remove() }
-        cached.addAll(cache)
+        clusterManager.update()
     }
 
     private fun getDrawableId(id: Int): Int {
@@ -186,10 +186,47 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraIdleListene
         menu_layout.visibility = View.GONE
     }
 
-    override fun onMarkerClick(marker: Marker?): Boolean {
-        marker?.showInfoWindow()
-        val id = marker?.tag as Int
-        HelpRequestFragment.newInstance(id).show(supportFragmentManager, "")
-        return true
+    private inner class ItemClusterManager(context: Context, map: GoogleMap) : ClusterManager<Item>(context, map) {
+
+        override fun onCameraIdle() {
+            getHelpRequests()
+        }
+
+        fun update() {
+            super.onCameraIdle()
+        }
+    }
+
+    private inner class ItemClickListener : ClusterManager.OnClusterItemClickListener<Item> {
+
+        override fun onClusterItemClick(item: Item): Boolean {
+            HelpRequestFragment.newInstance(item.id).show(supportFragmentManager, "")
+            return true
+        }
+    }
+
+    private inner class ItemRenderer(context: Context, map: GoogleMap, manager: ItemClusterManager) :
+        DefaultClusterRenderer<Item>(context, map, manager) {
+
+        override fun onBeforeClusterItemRendered(item: Item, options: MarkerOptions) {
+            val resId = getDrawableId(item.id)
+            val bitmap = BitmapDescriptorFactory.fromResource(resId)
+            options.icon(bitmap)
+        }
+    }
+
+    private inner class Item(val id: Int, private val position: LatLng, private val title: String) : ClusterItem {
+
+        override fun getPosition(): LatLng {
+            return position
+        }
+
+        override fun getTitle(): String? {
+            return title
+        }
+
+        override fun getSnippet(): String? {
+            return null
+        }
     }
 }
