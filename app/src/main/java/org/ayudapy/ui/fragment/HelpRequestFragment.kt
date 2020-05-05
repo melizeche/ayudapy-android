@@ -1,7 +1,6 @@
 package org.ayudapy.ui.fragment
 
 import android.Manifest
-import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -14,16 +13,12 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.checkSelfPermission
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.databinding.DataBindingUtil
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
-import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import kotlinx.coroutines.launch
 import org.ayudapy.R
-import org.ayudapy.api.ApiBuilder
-import org.ayudapy.api.ApiCallback
 import org.ayudapy.api.HelpRequest
 import org.ayudapy.databinding.FragmentHelpRequestBinding
-import org.ayudapy.db.AppDatabase
 import org.ayudapy.db.CompletedItem
 import org.ayudapy.db.SavedItem
 import java.text.SimpleDateFormat
@@ -44,9 +39,7 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
     private val permission = Manifest.permission.CALL_PHONE
 
     private lateinit var binding: FragmentHelpRequestBinding
-
-    private val api = ApiBuilder.build()
-    private val dao = AppDatabase.get().appDao()
+    private val viewModel: HelpRequestViewModel by viewModels()
 
     private var itemId: Int = 0
     private var savedItem: SavedItem? = null
@@ -71,14 +64,14 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        api.getHelpRequest(itemId).enqueue(ApiCallback<HelpRequest>(requireContext()) { item ->
+        viewModel.getHelpRequest(itemId).observe(viewLifecycleOwner, Observer { item ->
             updateUi(item)
         })
-        dao.getSavedItem(itemId).observe(viewLifecycleOwner, Observer { item ->
+        viewModel.getSavedItem(itemId).observe(viewLifecycleOwner, Observer { item ->
             savedItem = item
             updateUi(item)
         })
-        dao.getCompletedItem(itemId).observe(viewLifecycleOwner, Observer { item ->
+        viewModel.getCompletedItem(itemId).observe(viewLifecycleOwner, Observer { item ->
             completedItem = item
             updateUi(item)
         })
@@ -157,35 +150,27 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
     }
 
     private fun addOrRemoveFavorite() {
-        lifecycleScope.launch {
-            if (savedItem == null) {
-                dao.insert(SavedItem(binding.helpRequest!!))
-            } else {
-                dao.delete(savedItem!!)
-            }
+        if (savedItem == null) {
+            viewModel.addFavorite(binding.helpRequest!!)
+        } else {
+            viewModel.removeFavorite(savedItem!!)
         }
     }
 
     private fun addOrRemoveCompleted() {
-        context?.let {
-            with(AlertDialog.Builder(it))
-            {
-                setTitle("AyudaPY")
-                setMessage("Querés marcar este pedido como completado?")
-                setPositiveButton(android.R.string.yes) { _: DialogInterface, _: Int ->
-                    lifecycleScope.launch {
-                        if (completedItem == null) {
-                            dao.insert(CompletedItem(itemId))
-                        } else {
-                            dao.delete(completedItem!!)
-                        }
-                    }
-                }
-                setNegativeButton(android.R.string.no) { _: DialogInterface, _: Int ->
-                    dismiss()
-                }
-                show()
-            }
+        if (completedItem == null) {
+            showDialog(R.string.mark_completed_dialog) { viewModel.addCompleted(itemId) }
+        } else {
+            showDialog(R.string.remove_completed_dialog) { viewModel.removeCompleted(completedItem!!) }
         }
+    }
+
+    private fun showDialog(stringId: Int, callback: () -> Unit) {
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.app_name)
+            .setMessage(stringId)
+            .setPositiveButton(android.R.string.yes) { _, _ -> callback() }
+            .setNegativeButton(android.R.string.no) { _, _ -> dismiss() }
+            .show()
     }
 }

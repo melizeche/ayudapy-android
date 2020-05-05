@@ -8,6 +8,7 @@ import android.location.Location
 import android.os.Bundle
 import android.os.Looper
 import android.view.View
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.app.ActivityCompat.checkSelfPermission
@@ -27,10 +28,7 @@ import com.google.maps.android.clustering.view.DefaultClusterRenderer
 import kotlinx.android.synthetic.main.activity_map.*
 import kotlinx.android.synthetic.main.menu_buttons.*
 import org.ayudapy.R
-import org.ayudapy.api.ApiBuilder
-import org.ayudapy.api.ApiCallback
 import org.ayudapy.api.HelpRequests
-import org.ayudapy.db.AppDatabase
 import org.ayudapy.ui.fragment.HelpRequestFragment
 import org.ayudapy.ui.fragment.SavedItemsFragment
 
@@ -46,8 +44,7 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraMoveStarted
     private lateinit var map: GoogleMap
     private lateinit var clusterManager: ItemClusterManager
 
-    private var api = ApiBuilder.build()
-    private val dao = AppDatabase.get().appDao()
+    private val viewModel: HelpRequestsViewModel by viewModels()
 
     private var helpRequests: HelpRequests? = null
     private var savedItemIds: List<Int> = emptyList()
@@ -82,12 +79,12 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraMoveStarted
         val fragment = supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
         fragment.getMapAsync(this)
 
-        dao.getSavedItems().observe(this, Observer { items ->
+        viewModel.getSavedItems().observe(this, Observer { items ->
             savedItemIds = items.map { it.id }
             showMarkers()
         })
 
-        dao.getCompletedItems().observe(this, Observer { items ->
+        viewModel.getCompletedItems().observe(this, Observer { items ->
             completedItemIds = items.map { it.id }
             showMarkers()
         })
@@ -146,7 +143,9 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraMoveStarted
         val ne = map.projection.visibleRegion.latLngBounds.northeast
         val sw = map.projection.visibleRegion.latLngBounds.southwest
         val box = "${ne.longitude},${ne.latitude},${sw.longitude},${sw.latitude}"
-        api.getHelpRequests(box).enqueue(ApiCallback<HelpRequests>(this) {
+        val liveData = viewModel.getHelpRequests(box)
+        liveData.observe(this, Observer {
+            liveData.removeObservers(this)
             helpRequests = it
             showMarkers()
         })

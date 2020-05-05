@@ -26,4 +26,6 @@
     <string name="share_via">Compartir en</string>
     <string name="marder_title">¡Hola! Soy %s</string>
     <string name="api_error">Ocurrió un error</string>
+    <string name="mark_completed_dialog">Querés marcar este pedido como completado?</string>
+    <string name="remove_completed_dialog">Querés desmarcar este pedido como completado?</string>
 </resources>
