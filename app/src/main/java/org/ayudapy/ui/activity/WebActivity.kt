@@ -12,18 +12,18 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.ProgressBar
 import androidx.appcompat.app.AppCompatActivity
-import kotlinx.android.synthetic.main.activity_webview.*
+import kotlinx.android.synthetic.main.activity_web.*
 import org.ayudapy.R
 
 
-class WebViewActivity : AppCompatActivity() {
+class WebActivity : AppCompatActivity() {
 
     companion object {
         const val PAGE_URL = "url"
         const val MAX_PROGRESS = 100
 
         fun start(context: Context, url: String) {
-            val intent = Intent(context, WebViewActivity::class.java)
+            val intent = Intent(context, WebActivity::class.java)
             intent.putExtra(PAGE_URL, url)
             context.startActivity(intent)
         }
@@ -33,7 +33,7 @@ class WebViewActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_webview)
+        setContentView(R.layout.activity_web)
         pageUrl = intent.getStringExtra(PAGE_URL)!!
         initWebView()
         setWebClient()

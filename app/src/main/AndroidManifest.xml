@@ -18,7 +18,7 @@
             android:name="com.google.android.geo.API_KEY"
             android:value="@string/google_maps_key" />
 
-        <activity android:name="org.ayudapy.ui.activity.MapActivity">
+        <activity android:name="org.ayudapy.ui.activity.HelpRequestsActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -26,7 +26,7 @@
             </intent-filter>
         </activity>
         <activity android:name="org.ayudapy.ui.activity.InfoActivity" />
-        <activity android:name="org.ayudapy.ui.activity.WebViewActivity" />
+        <activity android:name="org.ayudapy.ui.activity.WebActivity" />
 
     </application>
 </manifest>

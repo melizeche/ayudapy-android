@@ -33,7 +33,7 @@ import org.ayudapy.ui.fragment.HelpRequestFragment
 import org.ayudapy.ui.fragment.SavedItemsFragment
 
 
-class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraMoveStartedListener {
+class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraMoveStartedListener {
 
     private val permission = Manifest.permission.ACCESS_FINE_LOCATION
 
@@ -52,26 +52,24 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraMoveStarted
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_map)
+        setUpMenuButtons()
+        setUpMapFragment()
+        setUpObservers()
+    }
 
-        menu_fab.setOnClickListener {
-            showMenuButtons()
-        }
-        info_button.setOnClickListener {
-            InfoActivity.start(this)
-        }
-        help_text.setOnClickListener {
-            WebViewActivity.start(this, "https://ayudapy.org/recibir")
-        }
-        favs_button.setOnClickListener {
-            SavedItemsFragment.show(supportFragmentManager)
-        }
+    private fun setUpMenuButtons() {
+        menu_fab.setOnClickListener { showMenuButtons() }
+        info_button.setOnClickListener { InfoActivity.start(this) }
+        help_text.setOnClickListener { WebActivity.start(this, "https://ayudapy.org/recibir") }
+        favs_button.setOnClickListener { SavedItemsFragment.show(supportFragmentManager) }
+    }
 
+    private fun setUpMapFragment() {
         val fragment = supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
         fragment.getMapAsync(this)
     }
 
-    override fun onPostCreate(savedInstanceState: Bundle?, persistentState: PersistableBundle?) {
-        super.onPostCreate(savedInstanceState, persistentState)
+    private fun setUpObservers() {
         viewModel.getSavedItems().observe(this, Observer { items ->
             savedItemIds = items.map { it.id }
             showMarkers()

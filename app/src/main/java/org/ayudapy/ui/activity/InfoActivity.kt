@@ -20,16 +20,16 @@ class InfoActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_info)
         terms_label.setOnClickListener {
-            WebViewActivity.start(this, "https://ayudapy.org/legal")
+            WebActivity.start(this, "https://ayudapy.org/legal")
         }
         faq_label.setOnClickListener {
-            WebViewActivity.start(this, "https://ayudapy.org/preguntas_frecuentes")
+            WebActivity.start(this, "https://ayudapy.org/preguntas_frecuentes")
         }
         ayudapy_label.setOnClickListener {
-            WebViewActivity.start(this, "https://ayudapy.org")
+            WebActivity.start(this, "https://ayudapy.org")
         }
         gitlab_label.setOnClickListener {
-            WebViewActivity.start(this, "https://gitlab.com/rubenlop88/ayudapy")
+            WebActivity.start(this, "https://gitlab.com/rubenlop88/ayudapy")
         }
     }
 }
