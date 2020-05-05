@@ -42,14 +42,13 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraMoveStarted
     private lateinit var client: FusedLocationProviderClient
 
     private lateinit var map: GoogleMap
-    private lateinit var clusterManager: ItemClusterManager
+    private lateinit var clusterManager: ClusterManager<Item>
 
     private val viewModel: HelpRequestsViewModel by viewModels()
 
     private var helpRequests: HelpRequests? = null
     private var savedItemIds: List<Int> = emptyList()
     private var completedItemIds: List<Int> = emptyList()
-    private var cachedItemIds: MutableList<Int> = mutableListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -93,7 +92,7 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraMoveStarted
     override fun onMapReady(googleMap: GoogleMap) {
         map = googleMap
         map.setPadding(0, 120, 0, 0)
-        clusterManager = ItemClusterManager(this, map)
+        clusterManager = ClusterManager<Item>(this, map)
         clusterManager.renderer = ItemRenderer(this, map, clusterManager)
         clusterManager.setOnClusterItemClickListener(ItemClickListener())
         map.setOnCameraIdleListener(clusterManager)
@@ -155,20 +154,19 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraMoveStarted
         if (helpRequests == null) {
             return
         }
+        val items = mutableListOf<Item>()
         for (feature in helpRequests?.features!!) {
             val id = feature.properties.pk
-            if (cachedItemIds.contains(id)) {
-                continue
-            }
-            cachedItemIds.add(id)
             val name = feature.properties.name.split(" ")[0]
             val title = getString(R.string.marder_title, name)
             val coordinates = feature.geometry.coordinates
             val position = LatLng(coordinates[1], coordinates[0])
             val item = Item(id, position, title)
-            clusterManager.addItem(item)
+            items.add(item)
         }
-        clusterManager.update()
+        clusterManager.clearItems()
+        clusterManager.addItems(items)
+        clusterManager.cluster()
     }
 
     private fun getDrawableId(id: Int): Int {
@@ -185,17 +183,6 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraMoveStarted
         menu_layout.visibility = View.GONE
     }
 
-    private inner class ItemClusterManager(context: Context, map: GoogleMap) : ClusterManager<Item>(context, map) {
-
-        override fun onCameraIdle() {
-            getHelpRequests()
-        }
-
-        fun update() {
-            super.onCameraIdle()
-        }
-    }
-
     private inner class ItemClickListener : ClusterManager.OnClusterItemClickListener<Item> {
 
         override fun onClusterItemClick(item: Item): Boolean {
@@ -204,13 +191,17 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraMoveStarted
         }
     }
 
-    private inner class ItemRenderer(context: Context, map: GoogleMap, manager: ItemClusterManager) :
-        DefaultClusterRenderer<Item>(context, map, manager) {
+    private inner class ItemRenderer(context: Context, map: GoogleMap, manager: ClusterManager<Item>) :
+        DefaultClusterRenderer<Item>(context, map, manager), GoogleMap.OnCameraIdleListener {
 
         override fun onBeforeClusterItemRendered(item: Item, options: MarkerOptions) {
             val resId = getDrawableId(item.id)
             val bitmap = BitmapDescriptorFactory.fromResource(resId)
             options.icon(bitmap)
+        }
+
+        override fun onCameraIdle() {
+            getHelpRequests()
         }
     }
 
