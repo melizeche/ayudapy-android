@@ -6,18 +6,17 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.chauthai.swipereveallayout.SwipeRevealLayout
 import com.chauthai.swipereveallayout.ViewBinderHelper
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.android.synthetic.main.fragment_saved_items.*
-import kotlinx.coroutines.launch
 import org.ayudapy.R
 import org.ayudapy.api.HelpRequest
-import org.ayudapy.db.AppDatabase
 import org.ayudapy.db.SavedItem
 import java.text.SimpleDateFormat
 import java.util.*
@@ -26,21 +25,19 @@ import java.util.*
 class SavedItemsFragment : BottomSheetDialogFragment() {
 
     companion object {
-        fun newInstance(): SavedItemsFragment {
-            return SavedItemsFragment()
+        fun show(manager: FragmentManager) {
+            val fragment = SavedItemsFragment()
+            fragment.show(manager, "")
         }
     }
 
     private lateinit var adapter: SavedItemsAdapter
-
-    private val dao = AppDatabase.get().appDao()
+    private val viewModel: HelpRequestViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         adapter = SavedItemsAdapter(onDeleteItemListener = {
-            lifecycleScope.launch {
-                dao.delete(it)
-            }
+            viewModel.removeFavorite(it)
         })
     }
 
@@ -52,7 +49,7 @@ class SavedItemsFragment : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         recycler_view.adapter = adapter
         recycler_view.layoutManager = LinearLayoutManager(requireContext())
-        dao.getSavedItems().observe(viewLifecycleOwner, Observer {
+        viewModel.getSavedItems().observe(viewLifecycleOwner, Observer {
             adapter.setSavedItems(it)
             adapter.notifyDataSetChanged()
         })
@@ -85,22 +82,19 @@ class SavedItemsFragment : BottomSheetDialogFragment() {
 
         override fun onBindViewHolder(holder: SavedItemViewHolder, position: Int) {
             val item = savedItems!![position]
+            holder.savedItem = item
             holder.title.text = item.title
             holder.message.text = item.message
             holder.day.text = formatDateDay(item.added)
             holder.month.text = formatDateMonth(item.added)
-            holder.savedItem = item
-
             holder.deleteLayout.setOnClickListener {
                 onDeleteItemListener(item)
                 savedItems?.remove(item)
                 notifyItemRemoved(position)
             }
-
             holder.cardView.setOnClickListener {
-                HelpRequestFragment.newInstance(item.id).show(childFragmentManager, "")
+                HelpRequestFragment.show(childFragmentManager, item.id)
             }
-
             // Save/restore the open/close state.
             // You need to provide a String id which uniquely defines the data object.
             viewBinderHelper.bind(holder.swipeRevealLayout, item.id.toString());

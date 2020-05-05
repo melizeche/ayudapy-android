@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.checkSelfPermission
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.databinding.DataBindingUtil
+import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -27,12 +28,12 @@ import java.util.*
 class HelpRequestFragment : BottomSheetDialogFragment() {
 
     companion object {
-        fun newInstance(itemId: Int): HelpRequestFragment {
+        fun show(manager: FragmentManager, itemId: Int) {
             val fragment = HelpRequestFragment()
             val arguments = Bundle()
             arguments.putInt("id", itemId)
             fragment.arguments = arguments
-            return fragment
+            fragment.show(manager, "")
         }
     }
 

@@ -1,6 +1,8 @@
 package org.ayudapy.ui.activity
 
 import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
 import android.webkit.GeolocationPermissions.Callback
@@ -17,8 +19,14 @@ import org.ayudapy.R
 class WebViewActivity : AppCompatActivity() {
 
     companion object {
-        const val PAGE_URL = "pageUrl"
+        const val PAGE_URL = "url"
         const val MAX_PROGRESS = 100
+
+        fun start(context: Context, url: String) {
+            val intent = Intent(context, WebViewActivity::class.java)
+            intent.putExtra(PAGE_URL, url)
+            context.startActivity(intent)
+        }
     }
 
     private lateinit var pageUrl: String
@@ -26,10 +34,10 @@ class WebViewActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_webview)
-        pageUrl = intent.getStringExtra(PAGE_URL) ?: throw IllegalStateException("field $PAGE_URL missing in Intent")
+        pageUrl = intent.getStringExtra(PAGE_URL)!!
         initWebView()
         setWebClient()
-        loadUrl(pageUrl)
+        webView.loadUrl(pageUrl)
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -38,7 +46,6 @@ class WebViewActivity : AppCompatActivity() {
         webView.settings.loadWithOverviewMode = true
         webView.settings.useWideViewPort = true
         webView.settings.domStorageEnabled = true
-
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 return false
@@ -48,20 +55,19 @@ class WebViewActivity : AppCompatActivity() {
 
     private fun setWebClient() {
         webView.webChromeClient = object : WebChromeClient() {
+
             override fun onProgressChanged(view: WebView, newProgress: Int) {
                 super.onProgressChanged(view, newProgress)
-
                 progressBar.progress = newProgress
                 if (newProgress < MAX_PROGRESS && progressBar.visibility == ProgressBar.GONE) {
                     progressBar.visibility = ProgressBar.VISIBLE
                 }
-
                 if (newProgress == MAX_PROGRESS) {
                     progressBar.visibility = ProgressBar.GONE
                 }
             }
-            override fun onGeolocationPermissionsShowPrompt(
-                origin: String?,callback: Callback) {
+
+            override fun onGeolocationPermissionsShowPrompt(origin: String?, callback: Callback) {
                 callback.invoke(origin, true, false)
             }
         }
@@ -73,10 +79,6 @@ class WebViewActivity : AppCompatActivity() {
             return true
         }
         return super.onKeyDown(keyCode, event)
-    }
-
-    private fun loadUrl(pageUrl: String) {
-        webView.loadUrl(pageUrl)
     }
 }
 

@@ -2,11 +2,11 @@ package org.ayudapy.ui.activity
 
 import android.Manifest
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Bundle
 import android.os.Looper
+import android.os.PersistableBundle
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -45,7 +45,6 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraMoveStarted
     private lateinit var clusterManager: ClusterManager<Item>
 
     private val viewModel: HelpRequestsViewModel by viewModels()
-
     private var helpRequests: HelpRequests? = null
     private var savedItemIds: List<Int> = emptyList()
     private var completedItemIds: List<Int> = emptyList()
@@ -55,50 +54,61 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraMoveStarted
         setContentView(R.layout.activity_map)
 
         menu_fab.setOnClickListener {
-            menu_layout.visibility = View.VISIBLE
-            menu_fab.animate().scaleX(0f).scaleY(0f)
-            menu_layout.animate().scaleX(1f).scaleY(1f)
+            showMenuButtons()
         }
-
         info_button.setOnClickListener {
-            startActivity(Intent(this, InfoActivity::class.java))
+            InfoActivity.start(this)
         }
-
-        favs_button.setOnClickListener {
-            SavedItemsFragment.newInstance().show(supportFragmentManager, "request_fragment")
-        }
-
         help_text.setOnClickListener {
-            val intent = Intent(this, WebViewActivity::class.java).apply {
-                putExtra("pageUrl", "https://ayudapy.org/recibir")
-            }
-            startActivity(intent)
+            WebViewActivity.start(this, "https://ayudapy.org/recibir")
+        }
+        favs_button.setOnClickListener {
+            SavedItemsFragment.show(supportFragmentManager)
         }
 
         val fragment = supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
         fragment.getMapAsync(this)
+    }
 
+    override fun onPostCreate(savedInstanceState: Bundle?, persistentState: PersistableBundle?) {
+        super.onPostCreate(savedInstanceState, persistentState)
         viewModel.getSavedItems().observe(this, Observer { items ->
             savedItemIds = items.map { it.id }
             showMarkers()
         })
-
         viewModel.getCompletedItems().observe(this, Observer { items ->
             completedItemIds = items.map { it.id }
             showMarkers()
         })
     }
 
+    private fun showMenuButtons() {
+        menu_layout.visibility = View.VISIBLE
+        menu_fab.animate().scaleX(0f).scaleY(0f)
+        menu_layout.animate().scaleX(1f).scaleY(1f)
+    }
+
+    override fun onCameraMoveStarted(reason: Int) { // hide menu buttons
+        menu_layout.animate().scaleX(0f).scaleY(0f)
+        menu_fab.animate().scaleX(1f).scaleY(1f)
+        menu_layout.visibility = View.GONE
+    }
+
     override fun onMapReady(googleMap: GoogleMap) {
         map = googleMap
         map.setPadding(0, 120, 0, 0)
+        setUpClusterManager()
+        setupLocationRequest()
+        setUpLocationButton()
+    }
+
+    private fun setUpClusterManager() {
         clusterManager = ClusterManager<Item>(this, map)
         clusterManager.renderer = ItemRenderer(this, map, clusterManager)
         clusterManager.setOnClusterItemClickListener(ItemClickListener())
+        clusterManager.setAnimation(false)
         map.setOnCameraIdleListener(clusterManager)
         map.setOnMarkerClickListener(clusterManager)
-        setupLocationRequest()
-        setUpLocationButton()
     }
 
     private fun setupLocationRequest() {
@@ -177,16 +187,10 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraMoveStarted
         }
     }
 
-    override fun onCameraMoveStarted(p0: Int) {
-        menu_layout.animate().scaleX(0f).scaleY(0f)
-        menu_fab.animate().scaleX(1f).scaleY(1f)
-        menu_layout.visibility = View.GONE
-    }
-
     private inner class ItemClickListener : ClusterManager.OnClusterItemClickListener<Item> {
 
         override fun onClusterItemClick(item: Item): Boolean {
-            HelpRequestFragment.newInstance(item.id).show(supportFragmentManager, "")
+            HelpRequestFragment.show(supportFragmentManager, item.id)
             return true
         }
     }
