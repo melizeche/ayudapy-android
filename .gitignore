@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 /.idea/
+*.jks
+*.keystore
+keystore.properties
