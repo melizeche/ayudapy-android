@@ -1,20 +1,22 @@
 package org.ayudapy.ui.fragment
 
-import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
-import androidx.core.content.ContextCompat.checkSelfPermission
 import androidx.core.graphics.drawable.DrawableCompat
+import androidx.core.net.toUri
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
+import coil.load
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import org.ayudapy.R
 import org.ayudapy.api.HelpRequest
@@ -36,8 +38,6 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         }
     }
 
-    private val permission = Manifest.permission.CALL_PHONE
-
     private var _binding: FragmentHelpRequestBinding? = null
     private val binding get() = _binding!!
     private val viewModel: HelpRequestViewModel by viewModels()
@@ -46,13 +46,6 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
     private var helpRequest: HelpRequest? = null
     private var savedItem: SavedItem? = null
     private var completedItem: CompletedItem? = null
-
-    private val callPermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-            if (isGranted) {
-                callPhone()
-            }
-        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,7 +56,8 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         _binding = FragmentHelpRequestBinding.inflate(inflater, container, false)
         binding.helpRequestGroup.visibility = View.INVISIBLE
         binding.progressBar.visibility = View.VISIBLE
-        binding.phoneButton.setOnClickListener { checkCallPermission() }
+        binding.phoneButton.setOnClickListener { dialPhone() }
+        binding.whatsappButton.setOnClickListener { openWhatsApp() }
         binding.addressButton.setOnClickListener { getDirections() }
         binding.shareButton.setOnClickListener { shareIntent() }
         binding.favoritesButton.setOnClickListener { addOrRemoveFavorite() }
@@ -73,6 +67,11 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, windowInsets ->
+            val navBars = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            v.updatePadding(bottom = navBars.bottom)
+            windowInsets
+        }
         viewModel.getHelpRequest(itemId).observe(viewLifecycleOwner) { item ->
             updateUi(item)
         }
@@ -100,6 +99,15 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         binding.addressView.text = request.address
         binding.nameView.text = request.name
         binding.phoneButton.text = request.phone
+        val pictureUrl = request.picture?.takeIf { it.isNotBlank() }
+        if (pictureUrl != null) {
+            binding.pictureCard.visibility = View.VISIBLE
+            binding.pictureView.load(pictureUrl) {
+                crossfade(true)
+            }
+        } else {
+            binding.pictureCard.visibility = View.GONE
+        }
         binding.progressBar.visibility = View.INVISIBLE
         binding.helpRequestGroup.visibility = View.VISIBLE
         binding.shareText.text = getString(R.string.share_text, request.name.split(" ")[0])
@@ -131,23 +139,35 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         val request = helpRequest ?: return
         val lat = request.location.coordinates[1]
         val lon = request.location.coordinates[0]
-        val url = "https://www.google.com/maps/dir/?api=1&destination=$lat,$lon"
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-        startActivity(intent)
-    }
-
-    private fun checkCallPermission() {
-        if (PackageManager.PERMISSION_GRANTED == checkSelfPermission(requireContext(), permission)) {
-            callPhone()
-        } else {
-            callPermissionLauncher.launch(permission)
+        val geoUri = "geo:$lat,$lon?q=$lat,$lon(${Uri.encode(request.title)})".toUri()
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, geoUri))
+        } catch (_: ActivityNotFoundException) {
+            val fallbackUrl = "https://www.openstreetmap.org/?mlat=$lat&mlon=$lon#map=17/$lat/$lon"
+            startActivity(Intent(Intent.ACTION_VIEW, fallbackUrl.toUri()))
         }
     }
 
-    private fun callPhone() {
+    private fun dialPhone() {
         val number = helpRequest?.phone ?: return
-        val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel: $number"))
-        startActivity(intent)
+        startActivity(Intent(Intent.ACTION_DIAL, "tel:$number".toUri()))
+    }
+
+    private fun openWhatsApp() {
+        val number = helpRequest?.phone ?: return
+        val normalized = normalizeParaguayPhone(number)
+        if (normalized.isEmpty()) return
+        val uri = "https://wa.me/$normalized".toUri()
+        startActivity(Intent(Intent.ACTION_VIEW, uri))
+    }
+
+    private fun normalizeParaguayPhone(phone: String): String {
+        val digits = phone.replace(Regex("[^0-9+]"), "").removePrefix("+")
+        return when {
+            digits.startsWith("0") -> "595${digits.substring(1)}"
+            digits.length == 9 && digits.startsWith("9") -> "595$digits"
+            else -> digits
+        }
     }
 
     private fun shareIntent() {
@@ -185,8 +205,8 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         AlertDialog.Builder(requireContext())
             .setTitle(R.string.app_name)
             .setMessage(stringId)
-            .setPositiveButton(android.R.string.yes) { _, _ -> callback() }
-            .setNegativeButton(android.R.string.no) { _, _ -> dismiss() }
+            .setPositiveButton(android.R.string.ok) { _, _ -> callback() }
+            .setNegativeButton(android.R.string.cancel) { _, _ -> dismiss() }
             .show()
     }
 }

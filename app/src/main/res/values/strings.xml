@@ -28,4 +28,10 @@
     <string name="api_error">Ocurrió un error</string>
     <string name="mark_completed_dialog">Querés marcar este pedido como completado?</string>
     <string name="remove_completed_dialog">Querés desmarcar este pedido como completado?</string>
+    <string name="whatsapp_button">Enviar WhatsApp</string>
+    <string name="request_picture_description">Foto del pedido</string>
+    <string name="my_location">Mi ubicación</string>
+    <string name="location_unavailable">No se pudo obtener tu ubicación</string>
+    <string name="location_permission_settings_message">El permiso de ubicación está desactivado. Habilitalo en los ajustes de la aplicación para centrar el mapa en tu ubicación.</string>
+    <string name="open_settings">Abrir ajustes</string>
 </resources>

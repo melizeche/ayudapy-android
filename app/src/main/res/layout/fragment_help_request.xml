@@ -38,161 +38,194 @@
             app:layout_constraintStart_toStartOf="@+id/added_view"
             app:layout_constraintTop_toBottomOf="@+id/added_view" />
 
-            <TextView
-                android:id="@+id/message_view"
-                style="@style/TextAppearance.MaterialComponents.Body1"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:layout_constraintEnd_toEndOf="@+id/title_view"
-                app:layout_constraintStart_toStartOf="@+id/title_view"
-                app:layout_constraintTop_toBottomOf="@+id/title_view" />
+        <TextView
+            android:id="@+id/message_view"
+            style="@style/TextAppearance.MaterialComponents.Body1"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:layout_constraintEnd_toEndOf="@+id/title_view"
+            app:layout_constraintStart_toStartOf="@+id/title_view"
+            app:layout_constraintTop_toBottomOf="@+id/title_view" />
 
-            <TextView
-                android:id="@+id/address_label"
-                style="@style/TextAppearance.MaterialComponents.Headline6"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/address_label"
-                android:textColor="@color/colorPrimary"
-                app:layout_constraintEnd_toEndOf="@+id/message_view"
-                app:layout_constraintStart_toStartOf="@+id/message_view"
-                app:layout_constraintTop_toBottomOf="@+id/message_view" />
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/picture_card"
+            android:layout_width="0dp"
+            android:layout_height="220dp"
+            android:layout_marginTop="12dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="#F0F0F0"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:layout_constraintEnd_toEndOf="@+id/message_view"
+            app:layout_constraintStart_toStartOf="@+id/message_view"
+            app:layout_constraintTop_toBottomOf="@+id/message_view">
 
-            <TextView
-                android:id="@+id/address_view"
-                style="@style/TextAppearance.MaterialComponents.Body1"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:layout_constraintEnd_toEndOf="@+id/address_label"
-                app:layout_constraintStart_toStartOf="@+id/address_label"
-                app:layout_constraintTop_toBottomOf="@+id/address_label" />
+            <ImageView
+                android:id="@+id/picture_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/request_picture_description"
+                android:scaleType="centerCrop" />
+        </com.google.android.material.card.MaterialCardView>
 
-            <Button
-                android:id="@+id/address_button"
-                style="@style/CustomButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/address_button"
-                app:layout_constraintEnd_toEndOf="@+id/address_view"
-                app:layout_constraintStart_toStartOf="@+id/address_view"
-                app:layout_constraintTop_toBottomOf="@+id/address_view" />
+        <TextView
+            android:id="@+id/address_label"
+            style="@style/TextAppearance.MaterialComponents.Headline6"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/address_label"
+            android:textColor="@color/colorPrimary"
+            app:layout_constraintEnd_toEndOf="@+id/message_view"
+            app:layout_constraintStart_toStartOf="@+id/message_view"
+            app:layout_constraintTop_toBottomOf="@+id/picture_card" />
 
-            <TextView
-                android:id="@+id/name_label"
-                style="@style/TextAppearance.MaterialComponents.Headline6"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/name_label"
-                android:textColor="@color/colorPrimary"
-                app:layout_constraintEnd_toEndOf="@+id/address_button"
-                app:layout_constraintStart_toStartOf="@+id/address_button"
-                app:layout_constraintTop_toBottomOf="@+id/address_button" />
+        <TextView
+            android:id="@+id/address_view"
+            style="@style/TextAppearance.MaterialComponents.Body1"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:layout_constraintEnd_toEndOf="@+id/address_label"
+            app:layout_constraintStart_toStartOf="@+id/address_label"
+            app:layout_constraintTop_toBottomOf="@+id/address_label" />
 
-            <TextView
-                android:id="@+id/name_view"
-                style="@style/TextAppearance.MaterialComponents.Body1"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:layout_constraintEnd_toEndOf="@+id/name_label"
-                app:layout_constraintStart_toStartOf="@+id/name_label"
-                app:layout_constraintTop_toBottomOf="@+id/name_label" />
+        <Button
+            android:id="@+id/address_button"
+            style="@style/CustomButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/address_button"
+            app:layout_constraintEnd_toEndOf="@+id/address_view"
+            app:layout_constraintStart_toStartOf="@+id/address_view"
+            app:layout_constraintTop_toBottomOf="@+id/address_view" />
 
-            <Button
-                android:id="@+id/phone_button"
-                style="@style/CustomButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:layout_constraintEnd_toEndOf="@+id/name_view"
-                app:layout_constraintStart_toStartOf="@+id/name_view"
-                app:layout_constraintTop_toBottomOf="@+id/name_view" />
+        <TextView
+            android:id="@+id/name_label"
+            style="@style/TextAppearance.MaterialComponents.Headline6"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/name_label"
+            android:textColor="@color/colorPrimary"
+            app:layout_constraintEnd_toEndOf="@+id/address_button"
+            app:layout_constraintStart_toStartOf="@+id/address_button"
+            app:layout_constraintTop_toBottomOf="@+id/address_button" />
 
-            <TextView
-                android:id="@+id/share_label"
-                style="@style/TextAppearance.MaterialComponents.Headline6"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/share_label"
-                android:textColor="@color/colorPrimary"
-                app:layout_constraintEnd_toEndOf="@+id/phone_button"
-                app:layout_constraintStart_toStartOf="@+id/phone_button"
-                app:layout_constraintTop_toBottomOf="@+id/phone_button" />
+        <TextView
+            android:id="@+id/name_view"
+            style="@style/TextAppearance.MaterialComponents.Body1"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:layout_constraintEnd_toEndOf="@+id/name_label"
+            app:layout_constraintStart_toStartOf="@+id/name_label"
+            app:layout_constraintTop_toBottomOf="@+id/name_label" />
 
-            <TextView
-                android:id="@+id/share_text"
-                style="@style/TextAppearance.MaterialComponents.Body1"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text=""
-                app:layout_constraintEnd_toEndOf="@+id/share_label"
-                app:layout_constraintStart_toStartOf="@+id/share_label"
-                app:layout_constraintTop_toBottomOf="@+id/share_label" />
+        <Button
+            android:id="@+id/phone_button"
+            style="@style/CustomButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:layout_constraintEnd_toEndOf="@+id/name_view"
+            app:layout_constraintStart_toStartOf="@+id/name_view"
+            app:layout_constraintTop_toBottomOf="@+id/name_view" />
 
-            <Button
-                android:id="@+id/share_button"
-                style="@style/CustomButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/share_label"
-                app:layout_constraintEnd_toEndOf="@+id/share_text"
-                app:layout_constraintStart_toStartOf="@+id/share_text"
-                app:layout_constraintTop_toBottomOf="@+id/share_text" />
+        <Button
+            android:id="@+id/whatsapp_button"
+            style="@style/CustomButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/whatsapp_button"
+            app:backgroundTint="@color/green"
+            app:layout_constraintEnd_toEndOf="@+id/phone_button"
+            app:layout_constraintStart_toStartOf="@+id/phone_button"
+            app:layout_constraintTop_toBottomOf="@+id/phone_button" />
 
-            <Button
-                android:id="@+id/favorites_button"
-                style="@style/Widget.MaterialComponents.Button.TextButton"
-                android:layout_width="140dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="16dp"
-                android:drawableTop="@drawable/ic_fav_remove"
-                android:text="@string/fav_add"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@+id/completed_button"
-                app:layout_constraintHorizontal_bias="0.5"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/share_button" />
+        <TextView
+            android:id="@+id/share_label"
+            style="@style/TextAppearance.MaterialComponents.Headline6"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/share_label"
+            android:textColor="@color/colorPrimary"
+            app:layout_constraintEnd_toEndOf="@+id/whatsapp_button"
+            app:layout_constraintStart_toStartOf="@+id/whatsapp_button"
+            app:layout_constraintTop_toBottomOf="@+id/whatsapp_button" />
 
-            <Button
-                android:id="@+id/completed_button"
-                style="@style/Widget.MaterialComponents.Button.TextButton"
-                android:layout_width="140dp"
-                android:layout_height="wrap_content"
-                android:drawableTop="@drawable/ic_check"
-                android:text="@string/completed_button"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.5"
-                app:layout_constraintStart_toEndOf="@+id/favorites_button"
-                app:layout_constraintTop_toTopOf="@+id/favorites_button" />
+        <TextView
+            android:id="@+id/share_text"
+            style="@style/TextAppearance.MaterialComponents.Body1"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text=""
+            app:layout_constraintEnd_toEndOf="@+id/share_label"
+            app:layout_constraintStart_toStartOf="@+id/share_label"
+            app:layout_constraintTop_toBottomOf="@+id/share_label" />
 
-            <androidx.constraintlayout.widget.Group
-                android:id="@+id/helpRequest_group"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:visibility="visible"
-                app:constraint_referenced_ids="added_view,title_view,message_view,address_label,address_view,
-                    address_button,name_label,name_view,phone_button,favorites_button,completed_button,share_label,
-                    share_text,share_button" />
+        <Button
+            android:id="@+id/share_button"
+            style="@style/CustomButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/share_label"
+            app:layout_constraintEnd_toEndOf="@+id/share_text"
+            app:layout_constraintStart_toStartOf="@+id/share_text"
+            app:layout_constraintTop_toBottomOf="@+id/share_text" />
 
-            <ProgressBar
-                android:id="@+id/progressBar"
-                style="?android:attr/progressBarStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:indeterminateTint="@color/colorPrimary"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintVertical_bias="0.3" />
+        <Button
+            android:id="@+id/favorites_button"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="140dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="16dp"
+            android:drawableTop="@drawable/ic_fav_remove"
+            android:text="@string/fav_add"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/completed_button"
+            app:layout_constraintHorizontal_bias="0.5"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/share_button" />
+
+        <Button
+            android:id="@+id/completed_button"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="140dp"
+            android:layout_height="wrap_content"
+            android:drawableTop="@drawable/ic_check"
+            android:text="@string/completed_button"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.5"
+            app:layout_constraintStart_toEndOf="@+id/favorites_button"
+            app:layout_constraintTop_toTopOf="@+id/favorites_button" />
+
+        <androidx.constraintlayout.widget.Group
+            android:id="@+id/helpRequest_group"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="visible"
+            app:constraint_referenced_ids="added_view,title_view,message_view,address_label,address_view,
+                address_button,name_label,name_view,phone_button,whatsapp_button,favorites_button,completed_button,share_label,
+                share_text,share_button" />
+
+        <ProgressBar
+            android:id="@+id/progressBar"
+            style="?android:attr/progressBarStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:indeterminateTint="@color/colorPrimary"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.3" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.core.widget.NestedScrollView>

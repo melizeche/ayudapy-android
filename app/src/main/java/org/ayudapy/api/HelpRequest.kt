@@ -14,6 +14,7 @@ data class HelpRequest(
     var location: Geometry,
     var active: Boolean,
     var added: String,
+    var picture: String? = null,
     var addedFormatted: String = "" // added to avoid lose the 'added' value with formatting
 ) {
     companion object {
