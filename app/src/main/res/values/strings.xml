@@ -34,4 +34,7 @@
     <string name="location_unavailable">No se pudo obtener tu ubicación</string>
     <string name="location_permission_settings_message">El permiso de ubicación está desactivado. Habilitalo en los ajustes de la aplicación para centrar el mapa en tu ubicación.</string>
     <string name="open_settings">Abrir ajustes</string>
+    <string name="donation_center_badge">Centro de Donaciones</string>
+    <string name="schedule_label">Horario</string>
+    <string name="source_button">Ver más información</string>
 </resources>

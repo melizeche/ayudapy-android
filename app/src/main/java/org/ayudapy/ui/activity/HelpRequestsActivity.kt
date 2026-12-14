@@ -40,8 +40,10 @@ import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import org.ayudapy.R
+import org.ayudapy.api.DonationCenters
 import org.ayudapy.api.HelpRequests
 import org.ayudapy.databinding.ActivityMapBinding
+import org.ayudapy.ui.fragment.DonationCenterFragment
 import org.ayudapy.ui.fragment.HelpRequestFragment
 import org.ayudapy.ui.fragment.SavedItemsFragment
 import org.osmdroid.events.DelayedMapListener
@@ -61,7 +63,7 @@ class HelpRequestsActivity : AppCompatActivity() {
 
     companion object {
         private val ASUNCION = GeoPoint(-25.2637, -57.5759)
-        private const val DEFAULT_ZOOM = 13.0
+        private const val DEFAULT_ZOOM = 11.0
         private const val MAX_CLUSTER_ZOOM = 17.5
     }
 
@@ -76,11 +78,13 @@ class HelpRequestsActivity : AppCompatActivity() {
     private lateinit var client: FusedLocationProviderClient
 
     private val markerOverlay = FolderOverlay()
+    private val donationCenterOverlay = FolderOverlay()
     private var myLocationOverlay: MyLocationNewOverlay? = null
     private val clusterDrawableCache = mutableMapOf<String, Drawable>()
 
     private val viewModel: HelpRequestsViewModel by viewModels()
     private var helpRequests: HelpRequests? = null
+    private var donationCenters: DonationCenters? = null
     private var savedItemIds: List<Int> = emptyList()
     private var completedItemIds: List<Int> = emptyList()
     private var menuVisible = true
@@ -183,6 +187,7 @@ class HelpRequestsActivity : AppCompatActivity() {
         map.controller.setZoom(DEFAULT_ZOOM)
         map.controller.setCenter(ASUNCION)
         map.overlays.add(markerOverlay)
+        map.overlays.add(donationCenterOverlay)
 
         map.setOnTouchListener { _, event ->
             if (event.action == MotionEvent.ACTION_MOVE && menuVisible) {
@@ -349,6 +354,37 @@ class HelpRequestsActivity : AppCompatActivity() {
             helpRequests = it
             showMarkers()
         }
+        val centersLiveData = viewModel.getDonationCenters(bboxParam)
+        centersLiveData.observe(this) {
+            centersLiveData.removeObservers(this)
+            donationCenters = it
+            showDonationCenters()
+        }
+    }
+
+    private fun showDonationCenters() {
+        val features = donationCenters?.features ?: return
+        val map = binding.map
+        donationCenterOverlay.items.clear()
+        val donationPin = ContextCompat.getDrawable(this, R.drawable.pin_donation_center)
+        for (feature in features) {
+            if (!feature.properties.active) continue
+            val coordinates = feature.geometry.coordinates
+            if (coordinates.size < 2) continue
+            val marker = Marker(map).apply {
+                position = GeoPoint(coordinates[1], coordinates[0])
+                title = feature.properties.name
+                icon = donationPin
+                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                setInfoWindow(null)
+                setOnMarkerClickListener { _, _ ->
+                    DonationCenterFragment.show(supportFragmentManager, feature)
+                    true
+                }
+            }
+            donationCenterOverlay.add(marker)
+        }
+        map.invalidate()
     }
 
     private fun showMarkers() {
