@@ -1,223 +1,347 @@
 package org.ayudapy.ui.activity
 
 import android.Manifest
-import android.content.Context
+import android.annotation.SuppressLint
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Point
+import android.graphics.Typeface
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
 import android.location.Location
 import android.os.Bundle
 import android.os.Looper
-import android.os.PersistableBundle
+import android.view.MotionEvent
 import android.view.View
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityCompat
-import androidx.core.app.ActivityCompat.checkSelfPermission
-import androidx.lifecycle.Observer
-import com.google.android.gms.location.*
-import com.google.android.gms.maps.CameraUpdateFactory
-import com.google.android.gms.maps.GoogleMap
-import com.google.android.gms.maps.GoogleMap.OnCameraMoveStartedListener
-import com.google.android.gms.maps.OnMapReadyCallback
-import com.google.android.gms.maps.SupportMapFragment
-import com.google.android.gms.maps.model.BitmapDescriptorFactory
-import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.maps.model.MarkerOptions
-import com.google.maps.android.clustering.ClusterItem
-import com.google.maps.android.clustering.ClusterManager
-import com.google.maps.android.clustering.view.DefaultClusterRenderer
-import kotlinx.android.synthetic.main.activity_map.*
-import kotlinx.android.synthetic.main.menu_buttons.*
+import androidx.core.content.ContextCompat
+import androidx.core.content.ContextCompat.checkSelfPermission
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import org.ayudapy.R
 import org.ayudapy.api.HelpRequests
+import org.ayudapy.databinding.ActivityMapBinding
 import org.ayudapy.ui.fragment.HelpRequestFragment
 import org.ayudapy.ui.fragment.SavedItemsFragment
+import org.osmdroid.events.DelayedMapListener
+import org.osmdroid.events.MapListener
+import org.osmdroid.events.ScrollEvent
+import org.osmdroid.events.ZoomEvent
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.CustomZoomButtonsController
+import org.osmdroid.views.overlay.FolderOverlay
+import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
+import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
+import kotlin.math.min
 
+class HelpRequestsActivity : AppCompatActivity() {
 
-class HelpRequestsActivity : AppCompatActivity(), OnMapReadyCallback, OnCameraMoveStartedListener {
+    companion object {
+        private val ASUNCION = GeoPoint(-25.2637, -57.5759)
+        private const val DEFAULT_ZOOM = 13.0
+        private const val MAX_CLUSTER_ZOOM = 17.5
+    }
 
     private val permission = Manifest.permission.ACCESS_FINE_LOCATION
 
+    private lateinit var binding: ActivityMapBinding
     private lateinit var request: LocationRequest
     private lateinit var callback: LocationCallback
     private lateinit var client: FusedLocationProviderClient
 
-    private lateinit var map: GoogleMap
-    private lateinit var clusterManager: ClusterManager<Item>
+    private val markerOverlay = FolderOverlay()
+    private var myLocationOverlay: MyLocationNewOverlay? = null
+    private val clusterDrawableCache = mutableMapOf<String, Drawable>()
 
     private val viewModel: HelpRequestsViewModel by viewModels()
     private var helpRequests: HelpRequests? = null
     private var savedItemIds: List<Int> = emptyList()
     private var completedItemIds: List<Int> = emptyList()
+    private var menuVisible = true
+
+    private val locationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (isGranted) {
+                setUpLocationButton()
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_map)
+        binding = ActivityMapBinding.inflate(layoutInflater)
+        setContentView(binding.root)
         setUpMenuButtons()
-        setUpMapFragment()
+        setUpMap()
         setUpObservers()
-    }
-
-    private fun setUpMenuButtons() {
-        menu_fab.setOnClickListener { showMenuButtons() }
-        info_button.setOnClickListener { InfoActivity.start(this) }
-        help_text.setOnClickListener { WebActivity.start(this, "https://ayudapy.org/recibir") }
-        favs_button.setOnClickListener { SavedItemsFragment.show(supportFragmentManager) }
-    }
-
-    private fun setUpMapFragment() {
-        val fragment = supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
-        fragment.getMapAsync(this)
-    }
-
-    private fun setUpObservers() {
-        viewModel.getSavedItems().observe(this, Observer { items ->
-            savedItemIds = items.map { it.id }
-            showMarkers()
-        })
-        viewModel.getCompletedItems().observe(this, Observer { items ->
-            completedItemIds = items.map { it.id }
-            showMarkers()
-        })
-    }
-
-    private fun showMenuButtons() {
-        menu_layout.visibility = View.VISIBLE
-        menu_fab.animate().scaleX(0f).scaleY(0f)
-        menu_layout.animate().scaleX(1f).scaleY(1f)
-    }
-
-    override fun onCameraMoveStarted(reason: Int) { // hide menu buttons
-        menu_layout.animate().scaleX(0f).scaleY(0f)
-        menu_fab.animate().scaleX(1f).scaleY(1f)
-        menu_layout.visibility = View.GONE
-    }
-
-    override fun onMapReady(googleMap: GoogleMap) {
-        map = googleMap
-        map.setPadding(0, 120, 0, 0)
-        setUpClusterManager()
         setupLocationRequest()
         setUpLocationButton()
     }
 
-    private fun setUpClusterManager() {
-        clusterManager = ClusterManager<Item>(this, map)
-        clusterManager.renderer = ItemRenderer(this, map, clusterManager)
-        clusterManager.setOnClusterItemClickListener(ItemClickListener())
-        map.setOnCameraIdleListener(clusterManager)
-        map.setOnMarkerClickListener(clusterManager)
+    override fun onResume() {
+        super.onResume()
+        binding.map.onResume()
+        myLocationOverlay?.enableMyLocation()
+    }
+
+    override fun onPause() {
+        myLocationOverlay?.disableMyLocation()
+        binding.map.onPause()
+        super.onPause()
+    }
+
+    private fun setUpMenuButtons() {
+        binding.menuFab.setOnClickListener { showMenuButtons() }
+        binding.menuLayout.infoButton.setOnClickListener { InfoActivity.start(this) }
+        binding.menuLayout.helpText.setOnClickListener { WebActivity.start(this, "https://ayudapy.org/recibir") }
+        binding.menuLayout.favsButton.setOnClickListener { SavedItemsFragment.show(supportFragmentManager) }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun setUpMap() {
+        val map = binding.map
+        map.setTileSource(TileSourceFactory.MAPNIK)
+        map.setMultiTouchControls(true)
+        map.zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
+        map.isTilesScaledToDpi = true
+        map.minZoomLevel = 4.0
+        map.maxZoomLevel = 20.0
+        map.controller.setZoom(DEFAULT_ZOOM)
+        map.controller.setCenter(ASUNCION)
+        map.overlays.add(markerOverlay)
+
+        map.setOnTouchListener { _, event ->
+            if (event.action == MotionEvent.ACTION_MOVE && menuVisible) {
+                hideMenuButtons()
+            }
+            false
+        }
+
+        map.addMapListener(
+            DelayedMapListener(
+                object : MapListener {
+                    override fun onScroll(event: ScrollEvent?): Boolean {
+                        getHelpRequests()
+                        return false
+                    }
+
+                    override fun onZoom(event: ZoomEvent?): Boolean {
+                        getHelpRequests()
+                        return false
+                    }
+                },
+                350L
+            )
+        )
+
+        map.post { getHelpRequests() }
+    }
+
+    private fun setUpObservers() {
+        viewModel.getSavedItems().observe(this) { items ->
+            savedItemIds = items.map { it.id }
+            showMarkers()
+        }
+        viewModel.getCompletedItems().observe(this) { items ->
+            completedItemIds = items.map { it.id }
+            showMarkers()
+        }
+    }
+
+    private fun showMenuButtons() {
+        menuVisible = true
+        binding.menuLayout.root.visibility = View.VISIBLE
+        binding.menuFab.animate().scaleX(0f).scaleY(0f)
+        binding.menuLayout.root.animate().scaleX(1f).scaleY(1f)
+    }
+
+    private fun hideMenuButtons() {
+        menuVisible = false
+        binding.menuLayout.root.animate().scaleX(0f).scaleY(0f)
+        binding.menuFab.animate().scaleX(1f).scaleY(1f)
+        binding.menuLayout.root.visibility = View.GONE
     }
 
     private fun setupLocationRequest() {
-        request = LocationRequest()
+        request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 10_000L).build()
         client = LocationServices.getFusedLocationProviderClient(this)
         callback = object : LocationCallback() {
             override fun onLocationResult(result: LocationResult) {
                 super.onLocationResult(result)
                 client.removeLocationUpdates(this)
-                onLocationResult(result.lastLocation)
+                result.lastLocation?.let { onLocationResult(it) }
             }
         }
     }
 
     private fun onLocationResult(location: Location) {
-        val latLng = LatLng(location.latitude, location.longitude)
-        map.moveCamera(CameraUpdateFactory.newLatLngZoom(latLng, 16f))
-        map.setOnCameraMoveStartedListener(this)
-    }
-
-    private fun setUpLocationButton() {
-        if (PackageManager.PERMISSION_GRANTED == checkSelfPermission(this, permission)) {
-            map.isMyLocationEnabled = true
-            client.requestLocationUpdates(request, callback, Looper.getMainLooper())
-        } else {
-            map.isMyLocationEnabled = false
-            ActivityCompat.requestPermissions(this, arrayOf(permission), 0)
-        }
-    }
-
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String?>, results: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, results)
-        if (requestCode == 0) {
-            if (results.isNotEmpty() && results[0] == PackageManager.PERMISSION_GRANTED) {
-                setUpLocationButton()
-            }
-        }
-    }
-
-    private fun getHelpRequests() {
-        val ne = map.projection.visibleRegion.latLngBounds.northeast
-        val sw = map.projection.visibleRegion.latLngBounds.southwest
-        val box = "${ne.longitude},${ne.latitude},${sw.longitude},${sw.latitude}"
-        val liveData = viewModel.getHelpRequests(box)
-        liveData.observe(this, Observer {
-            liveData.removeObservers(this)
-            helpRequests = it
-            showMarkers()
-        })
-    }
-
-    private fun showMarkers() {
-        if (helpRequests == null) {
-            return
-        }
-        val items = mutableListOf<Item>()
-        for (feature in helpRequests?.features!!) {
-            val id = feature.properties.pk
-            val name = feature.properties.name.split(" ")[0]
-            val title = getString(R.string.marder_title, name)
-            val coordinates = feature.geometry.coordinates
-            val position = LatLng(coordinates[1], coordinates[0])
-            val item = Item(id, position, title)
-            items.add(item)
-        }
-        clusterManager.clearItems()
-        clusterManager.addItems(items)
-        clusterManager.cluster()
-    }
-
-    private fun getDrawableId(id: Int): Int {
-        return when {
-            completedItemIds.contains(id) -> R.drawable.pin_checked
-            savedItemIds.contains(id) -> R.drawable.pin_fav
-            else -> R.drawable.pin
-        }
-    }
-
-    private inner class ItemClickListener : ClusterManager.OnClusterItemClickListener<Item> {
-
-        override fun onClusterItemClick(item: Item): Boolean {
-            HelpRequestFragment.show(supportFragmentManager, item.id)
-            return true
-        }
-    }
-
-    private inner class ItemRenderer(context: Context, map: GoogleMap, manager: ClusterManager<Item>) :
-        DefaultClusterRenderer<Item>(context, map, manager), GoogleMap.OnCameraIdleListener {
-
-        override fun onBeforeClusterItemRendered(item: Item, options: MarkerOptions) {
-            val resId = getDrawableId(item.id)
-            val bitmap = BitmapDescriptorFactory.fromResource(resId)
-            options.icon(bitmap)
-        }
-
-        override fun onCameraIdle() {
+        if (location.latitude in -27.7..-19.2 && location.longitude in -62.7..-54.2) {
+            val point = GeoPoint(location.latitude, location.longitude)
+            binding.map.controller.setZoom(16.0)
+            binding.map.controller.setCenter(point)
             getHelpRequests()
         }
     }
 
-    private inner class Item(val id: Int, private val position: LatLng, private val title: String) : ClusterItem {
-
-        override fun getPosition(): LatLng {
-            return position
-        }
-
-        override fun getTitle(): String? {
-            return title
-        }
-
-        override fun getSnippet(): String? {
-            return null
+    @SuppressLint("MissingPermission")
+    private fun setUpLocationButton() {
+        if (PackageManager.PERMISSION_GRANTED == checkSelfPermission(this, permission)) {
+            if (myLocationOverlay == null) {
+                val overlay = MyLocationNewOverlay(GpsMyLocationProvider(this), binding.map)
+                overlay.enableMyLocation()
+                myLocationOverlay = overlay
+                binding.map.overlays.add(overlay)
+            }
+            client.requestLocationUpdates(request, callback, Looper.getMainLooper())
+        } else {
+            locationPermissionLauncher.launch(permission)
         }
     }
+
+    private fun getHelpRequests() {
+        val box = binding.map.boundingBox
+        if (box.latNorth == box.latSouth || box.lonEast == box.lonWest) return
+        val bboxParam = "${box.lonEast},${box.latNorth},${box.lonWest},${box.latSouth}"
+        val liveData = viewModel.getHelpRequests(bboxParam)
+        liveData.observe(this) {
+            liveData.removeObservers(this)
+            helpRequests = it
+            showMarkers()
+        }
+    }
+
+    private fun showMarkers() {
+        val features = helpRequests?.features ?: return
+        val map = binding.map
+        val projection = map.projection
+        val width = map.width
+        val height = map.height
+        if (width == 0 || height == 0) return
+
+        val clusterEnabled = map.zoomLevelDouble < MAX_CLUSTER_ZOOM
+        val cellSizePx = (52 * resources.displayMetrics.density).toInt().coerceAtLeast(1)
+        val screenPoint = Point()
+        val buckets = LinkedHashMap<Long, MutableList<PinItem>>()
+
+        for (feature in features) {
+            val coordinates = feature.geometry.coordinates
+            if (coordinates.size < 2) continue
+            val position = GeoPoint(coordinates[1], coordinates[0])
+            projection.toPixels(position, screenPoint)
+            if (screenPoint.x < -cellSizePx || screenPoint.x > width + cellSizePx ||
+                screenPoint.y < -cellSizePx || screenPoint.y > height + cellSizePx
+            ) {
+                continue
+            }
+
+            val id = feature.properties.pk
+            val name = feature.properties.name.split(" ")[0]
+            val title = getString(R.string.marder_title, name)
+            val item = PinItem(id, position, title)
+
+            val key = if (clusterEnabled) {
+                val cellX = Math.floorDiv(screenPoint.x, cellSizePx).toLong()
+                val cellY = Math.floorDiv(screenPoint.y, cellSizePx).toLong()
+                (cellX shl 32) or (cellY and 0xffffffffL)
+            } else {
+                id.toLong()
+            }
+            buckets.getOrPut(key) { mutableListOf() }.add(item)
+        }
+
+        markerOverlay.items.clear()
+        val defaultPin = ContextCompat.getDrawable(this, R.drawable.pin)
+        val favPin = ContextCompat.getDrawable(this, R.drawable.pin_fav)
+        val checkedPin = ContextCompat.getDrawable(this, R.drawable.pin_checked)
+
+        for (group in buckets.values) {
+            if (group.size == 1) {
+                val item = group[0]
+                val marker = Marker(map).apply {
+                    position = item.position
+                    title = item.title
+                    icon = when {
+                        completedItemIds.contains(item.id) -> checkedPin
+                        savedItemIds.contains(item.id) -> favPin
+                        else -> defaultPin
+                    }
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                    setOnMarkerClickListener { _, _ ->
+                        HelpRequestFragment.show(supportFragmentManager, item.id)
+                        true
+                    }
+                }
+                markerOverlay.add(marker)
+            } else {
+                val avgLat = group.map { it.position.latitude }.average()
+                val avgLon = group.map { it.position.longitude }.average()
+                val center = GeoPoint(avgLat, avgLon)
+                val marker = Marker(map).apply {
+                    position = center
+                    icon = getClusterDrawable(group.size)
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                    setInfoWindow(null)
+                    setOnMarkerClickListener { _, _ ->
+                        val nextZoom = min(map.zoomLevelDouble + 2.0, 18.0)
+                        map.controller.animateTo(center, nextZoom, 300L)
+                        true
+                    }
+                }
+                markerOverlay.add(marker)
+            }
+        }
+
+        map.invalidate()
+    }
+
+    private fun getClusterDrawable(count: Int): Drawable {
+        val label = if (count > 99) "99+" else count.toString()
+        return clusterDrawableCache.getOrPut(label) {
+            val density = resources.displayMetrics.density
+            val sizePx = (40 * density).toInt()
+            val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            val cx = sizePx / 2f
+            val cy = sizePx / 2f
+            val radius = (sizePx / 2f) - (2f * density)
+
+            val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = ContextCompat.getColor(this@HelpRequestsActivity, R.color.pink)
+                style = Paint.Style.FILL
+            }
+            val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                style = Paint.Style.STROKE
+                strokeWidth = 2.5f * density
+            }
+            val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                textSize = 13f * density
+                typeface = Typeface.DEFAULT_BOLD
+                textAlign = Paint.Align.CENTER
+            }
+
+            canvas.drawCircle(cx, cy, radius, fillPaint)
+            canvas.drawCircle(cx, cy, radius, strokePaint)
+            val textY = cy - (textPaint.descent() + textPaint.ascent()) / 2f
+            canvas.drawText(label, cx, textY, textPaint)
+            BitmapDrawable(resources, bitmap)
+        }
+    }
+
+    private data class PinItem(
+        val id: Int,
+        val position: GeoPoint,
+        val title: String
+    )
 }
