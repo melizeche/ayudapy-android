@@ -2,25 +2,37 @@ package org.ayudapy.ui.activity
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Point
 import android.graphics.Typeface
-import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.location.Location
+import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
+import android.provider.Settings
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.checkSelfPermission
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.drawable.toDrawable
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -53,7 +65,10 @@ class HelpRequestsActivity : AppCompatActivity() {
         private const val MAX_CLUSTER_ZOOM = 17.5
     }
 
-    private val permission = Manifest.permission.ACCESS_FINE_LOCATION
+    private val locationPermissions = arrayOf(
+        Manifest.permission.ACCESS_FINE_LOCATION,
+        Manifest.permission.ACCESS_COARSE_LOCATION
+    )
 
     private lateinit var binding: ActivityMapBinding
     private lateinit var request: LocationRequest
@@ -69,18 +84,34 @@ class HelpRequestsActivity : AppCompatActivity() {
     private var savedItemIds: List<Int> = emptyList()
     private var completedItemIds: List<Int> = emptyList()
     private var menuVisible = true
+    private var centerOnNextLocation = false
 
     private val locationPermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-            if (isGranted) {
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+            val granted = grants.values.any { it } || hasLocationPermission()
+            if (granted) {
                 setUpLocationButton()
+                if (centerOnNextLocation) {
+                    centerOnNextLocation = false
+                    centerOnUserLocation()
+                }
+            } else if (centerOnNextLocation) {
+                centerOnNextLocation = false
+                if (!canRequestLocationPermissionRationale()) {
+                    showLocationSettingsDialog()
+                }
             }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        )
         super.onCreate(savedInstanceState)
         binding = ActivityMapBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applySystemBarInsets()
         setUpMenuButtons()
         setUpMap()
         setUpObservers()
@@ -100,8 +131,41 @@ class HelpRequestsActivity : AppCompatActivity() {
         super.onPause()
     }
 
+    private fun applySystemBarInsets() {
+        val density = resources.displayMetrics.density
+        val baseHeaderHeight = (60 * density).toInt()
+        val baseLogoTop = (4 * density).toInt()
+        val baseLocationFabTop = (64 * density).toInt()
+        val baseBottomMargin = (24 * density).toInt()
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
+            val bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+
+            binding.headerGradient.updateLayoutParams<ViewGroup.LayoutParams> {
+                height = baseHeaderHeight + bars.top
+            }
+            binding.logoImage.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                topMargin = baseLogoTop + bars.top
+            }
+            binding.loadingIndicator.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                topMargin = bars.top
+            }
+            binding.myLocationFab.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                topMargin = baseLocationFabTop + bars.top
+            }
+            binding.menuFab.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                bottomMargin = baseBottomMargin + bars.bottom
+            }
+            binding.menuLayout.root.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                bottomMargin = baseBottomMargin + bars.bottom
+            }
+            windowInsets
+        }
+    }
+
     private fun setUpMenuButtons() {
         binding.menuFab.setOnClickListener { showMenuButtons() }
+        binding.myLocationFab.setOnClickListener { centerOnUserLocation() }
         binding.menuLayout.infoButton.setOnClickListener { InfoActivity.start(this) }
         binding.menuLayout.helpText.setOnClickListener { WebActivity.start(this, "https://ayudapy.org/recibir") }
         binding.menuLayout.favsButton.setOnClickListener { SavedItemsFragment.show(supportFragmentManager) }
@@ -148,6 +212,9 @@ class HelpRequestsActivity : AppCompatActivity() {
     }
 
     private fun setUpObservers() {
+        viewModel.isLoading.observe(this) { isLoading ->
+            binding.loadingIndicator.visibility = if (isLoading) View.VISIBLE else View.GONE
+        }
         viewModel.getSavedItems().observe(this) { items ->
             savedItemIds = items.map { it.id }
             showMarkers()
@@ -193,9 +260,34 @@ class HelpRequestsActivity : AppCompatActivity() {
         }
     }
 
+    private fun hasLocationPermission(): Boolean {
+        return checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun canRequestLocationPermissionRationale(): Boolean {
+        return ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.ACCESS_FINE_LOCATION) ||
+            ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+    }
+
+    private fun showLocationSettingsDialog() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.my_location)
+            .setMessage(R.string.location_permission_settings_message)
+            .setPositiveButton(R.string.open_settings) { _, _ ->
+                val intent = Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", packageName, null)
+                )
+                startActivity(intent)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     @SuppressLint("MissingPermission")
     private fun setUpLocationButton() {
-        if (PackageManager.PERMISSION_GRANTED == checkSelfPermission(this, permission)) {
+        if (hasLocationPermission()) {
             if (myLocationOverlay == null) {
                 val overlay = MyLocationNewOverlay(GpsMyLocationProvider(this), binding.map)
                 overlay.enableMyLocation()
@@ -204,8 +296,47 @@ class HelpRequestsActivity : AppCompatActivity() {
             }
             client.requestLocationUpdates(request, callback, Looper.getMainLooper())
         } else {
-            locationPermissionLauncher.launch(permission)
+            locationPermissionLauncher.launch(locationPermissions)
         }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun centerOnUserLocation() {
+        if (!hasLocationPermission()) {
+            centerOnNextLocation = true
+            locationPermissionLauncher.launch(locationPermissions)
+            return
+        }
+        val overlayLocation = myLocationOverlay?.myLocation
+        if (overlayLocation != null) {
+            binding.map.controller.animateTo(overlayLocation, 16.0, 400L)
+            return
+        }
+        client.lastLocation
+            .addOnSuccessListener { last ->
+                if (last != null) {
+                    binding.map.controller.animateTo(GeoPoint(last.latitude, last.longitude), 16.0, 400L)
+                } else {
+                    fetchCurrentLocation()
+                }
+            }
+            .addOnFailureListener { fetchCurrentLocation() }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun fetchCurrentLocation() {
+        client.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
+            .addOnSuccessListener { location ->
+                if (location != null) {
+                    val point = GeoPoint(location.latitude, location.longitude)
+                    binding.map.controller.animateTo(point, 16.0, 400L)
+                } else {
+                    Toast.makeText(this, R.string.location_unavailable, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .addOnFailureListener {
+                Toast.makeText(this, R.string.location_unavailable, Toast.LENGTH_SHORT).show()
+            }
     }
 
     private fun getHelpRequests() {
@@ -309,7 +440,7 @@ class HelpRequestsActivity : AppCompatActivity() {
         return clusterDrawableCache.getOrPut(label) {
             val density = resources.displayMetrics.density
             val sizePx = (40 * density).toInt()
-            val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+            val bitmap = createBitmap(sizePx, sizePx)
             val canvas = Canvas(bitmap)
             val cx = sizePx / 2f
             val cy = sizePx / 2f
@@ -335,7 +466,7 @@ class HelpRequestsActivity : AppCompatActivity() {
             canvas.drawCircle(cx, cy, radius, strokePaint)
             val textY = cy - (textPaint.descent() + textPaint.ascent()) / 2f
             canvas.drawText(label, cx, textY, textPaint)
-            BitmapDrawable(resources, bitmap)
+            bitmap.toDrawable(resources)
         }
     }
 

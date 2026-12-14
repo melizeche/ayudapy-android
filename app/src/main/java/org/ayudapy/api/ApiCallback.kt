@@ -9,20 +9,25 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
-class ApiCallback<T>(private val liveDate: MutableLiveData<T>) : Callback<T> {
+class ApiCallback<T>(
+    private val liveData: MutableLiveData<T>,
+    private val onFinished: (() -> Unit)? = null
+) : Callback<T> {
 
     override fun onResponse(call: Call<T>, response: Response<T>) {
         if (response.isSuccessful) {
-            liveDate.value = response.body()!!
+            response.body()?.let { liveData.value = it }
         } else {
             showErrorMessage()
             Log.e("ApiCallback", response.message())
         }
+        onFinished?.invoke()
     }
 
     override fun onFailure(call: Call<T>, t: Throwable) {
         showErrorMessage()
         Log.e("ApiCallback", "Request Failure", t)
+        onFinished?.invoke()
     }
 
     private fun showErrorMessage() {

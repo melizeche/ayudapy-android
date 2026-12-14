@@ -22,10 +22,22 @@ class HelpRequestsViewModel : ViewModel() {
 
     private val api = ApiBuilder.build()
     private val dao = AppDatabase.get().appDao()
+    private val _isLoading = MutableLiveData(false)
+    val isLoading: LiveData<Boolean> = _isLoading
+    private var activeRequests = 0
 
     fun getHelpRequests(boundary: String, months: Int = DEFAULT_MONTHS_WINDOW): LiveData<HelpRequests> {
         val liveData = MutableLiveData<HelpRequests>()
-        api.getHelpRequests(boundary, addedSinceIsoUtc(months)).enqueue(ApiCallback(liveData))
+        activeRequests++
+        _isLoading.value = true
+        api.getHelpRequests(boundary, addedSinceIsoUtc(months)).enqueue(
+            ApiCallback(liveData) {
+                activeRequests = (activeRequests - 1).coerceAtLeast(0)
+                if (activeRequests == 0) {
+                    _isLoading.value = false
+                }
+            }
+        )
         return liveData
     }
 
