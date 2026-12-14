@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import org.ayudapy.api.ApiBuilder
 import org.ayudapy.api.ApiCallback
+import org.ayudapy.api.DonationCenters
 import org.ayudapy.api.HelpRequests
 import org.ayudapy.db.AppDatabase
 import org.ayudapy.db.CompletedItem
@@ -31,6 +32,21 @@ class HelpRequestsViewModel : ViewModel() {
         activeRequests++
         _isLoading.value = true
         api.getHelpRequests(boundary, addedSinceIsoUtc(months)).enqueue(
+            ApiCallback(liveData) {
+                activeRequests = (activeRequests - 1).coerceAtLeast(0)
+                if (activeRequests == 0) {
+                    _isLoading.value = false
+                }
+            }
+        )
+        return liveData
+    }
+
+    fun getDonationCenters(boundary: String): LiveData<DonationCenters> {
+        val liveData = MutableLiveData<DonationCenters>()
+        activeRequests++
+        _isLoading.value = true
+        api.getDonationCenters(boundary).enqueue(
             ApiCallback(liveData) {
                 activeRequests = (activeRequests - 1).coerceAtLeast(0)
                 if (activeRequests == 0) {

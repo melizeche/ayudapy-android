@@ -15,4 +15,7 @@ interface Api {
 
     @GET("helprequests/{pk}")
     fun getHelpRequest(@Path("pk") primaryKey: Int): Call<HelpRequest>
+
+    @GET("donationcentersgeo/")
+    fun getDonationCenters(@Query("in_bbox") boundaryBox: String): Call<DonationCenters>
 }
