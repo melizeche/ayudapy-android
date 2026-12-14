@@ -4,8 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
-import kotlinx.android.synthetic.main.activity_info.*
-import org.ayudapy.R
+import org.ayudapy.databinding.ActivityInfoBinding
 
 class InfoActivity : AppCompatActivity() {
 
@@ -16,19 +15,22 @@ class InfoActivity : AppCompatActivity() {
         }
     }
 
+    private lateinit var binding: ActivityInfoBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_info)
-        terms_label.setOnClickListener {
+        binding = ActivityInfoBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        binding.termsLabel.setOnClickListener {
             WebActivity.start(this, "https://ayudapy.org/legal")
         }
-        faq_label.setOnClickListener {
+        binding.faqLabel.setOnClickListener {
             WebActivity.start(this, "https://ayudapy.org/preguntas_frecuentes")
         }
-        ayudapy_label.setOnClickListener {
+        binding.ayudapyLabel.setOnClickListener {
             WebActivity.start(this, "https://ayudapy.org")
         }
-        gitlab_label.setOnClickListener {
+        binding.gitlabLabel.setOnClickListener {
             WebActivity.start(this, "https://gitlab.com/rubenlop88/ayudapy")
         }
     }

@@ -8,14 +8,13 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.checkSelfPermission
 import androidx.core.graphics.drawable.DrawableCompat
-import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Observer
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import org.ayudapy.R
 import org.ayudapy.api.HelpRequest
@@ -23,7 +22,7 @@ import org.ayudapy.databinding.FragmentHelpRequestBinding
 import org.ayudapy.db.CompletedItem
 import org.ayudapy.db.SavedItem
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Locale
 
 class HelpRequestFragment : BottomSheetDialogFragment() {
 
@@ -39,20 +38,29 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
 
     private val permission = Manifest.permission.CALL_PHONE
 
-    private lateinit var binding: FragmentHelpRequestBinding
+    private var _binding: FragmentHelpRequestBinding? = null
+    private val binding get() = _binding!!
     private val viewModel: HelpRequestViewModel by viewModels()
 
     private var itemId: Int = 0
+    private var helpRequest: HelpRequest? = null
     private var savedItem: SavedItem? = null
     private var completedItem: CompletedItem? = null
 
+    private val callPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (isGranted) {
+                callPhone()
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        itemId = arguments?.getInt("id")!!
+        itemId = requireArguments().getInt("id")
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        binding = DataBindingUtil.inflate(inflater, R.layout.fragment_help_request, container, false)
+        _binding = FragmentHelpRequestBinding.inflate(inflater, container, false)
         binding.helpRequestGroup.visibility = View.INVISIBLE
         binding.progressBar.visibility = View.VISIBLE
         binding.phoneButton.setOnClickListener { checkCallPermission() }
@@ -65,22 +73,33 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.getHelpRequest(itemId).observe(viewLifecycleOwner, Observer { item ->
+        viewModel.getHelpRequest(itemId).observe(viewLifecycleOwner) { item ->
             updateUi(item)
-        })
-        viewModel.getSavedItem(itemId).observe(viewLifecycleOwner, Observer { item ->
+        }
+        viewModel.getSavedItem(itemId).observe(viewLifecycleOwner) { item ->
             savedItem = item
             updateUi(item)
-        })
-        viewModel.getCompletedItem(itemId).observe(viewLifecycleOwner, Observer { item ->
+        }
+        viewModel.getCompletedItem(itemId).observe(viewLifecycleOwner) { item ->
             completedItem = item
             updateUi(item)
-        })
+        }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private fun updateUi(request: HelpRequest) {
         formatDate(request)
-        binding.helpRequest = request
+        helpRequest = request
+        binding.addedView.text = request.addedFormatted
+        binding.titleView.text = request.title
+        binding.messageView.text = request.message
+        binding.addressView.text = request.address
+        binding.nameView.text = request.name
+        binding.phoneButton.text = request.phone
         binding.progressBar.visibility = View.INVISIBLE
         binding.helpRequestGroup.visibility = View.VISIBLE
         binding.shareText.text = getString(R.string.share_text, request.name.split(" ")[0])
@@ -105,12 +124,13 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
     private fun formatDate(helpRequest: HelpRequest) {
         val formatOutput = SimpleDateFormat(getString(R.string.added_date_format), Locale.getDefault())
         val timestamp = HelpRequest.dateFormat().parse(helpRequest.added)?.time
-        helpRequest.addedFormatted = formatOutput.format(timestamp)
+        helpRequest.addedFormatted = timestamp?.let { formatOutput.format(it) } ?: helpRequest.added
     }
 
     private fun getDirections() {
-        val lat = binding.helpRequest!!.location.coordinates[1]
-        val lon = binding.helpRequest!!.location.coordinates[0]
+        val request = helpRequest ?: return
+        val lat = request.location.coordinates[1]
+        val lon = request.location.coordinates[0]
         val url = "https://www.google.com/maps/dir/?api=1&destination=$lat,$lon"
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
         startActivity(intent)
@@ -120,49 +140,44 @@ class HelpRequestFragment : BottomSheetDialogFragment() {
         if (PackageManager.PERMISSION_GRANTED == checkSelfPermission(requireContext(), permission)) {
             callPhone()
         } else {
-            requestPermissions(arrayOf(permission), 0)
-        }
-    }
-
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
-        if (requestCode == 0) {
-            if ((grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED)) {
-                callPhone()
-            }
-            return
+            callPermissionLauncher.launch(permission)
         }
     }
 
     private fun callPhone() {
-        val number = binding.helpRequest!!.phone
+        val number = helpRequest?.phone ?: return
         val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel: $number"))
         startActivity(intent)
     }
 
     private fun shareIntent() {
-        val parts = binding.helpRequest!!.name.split(" ")
-        val extraText = getString(R.string.share_app, parts[0], "" + binding.helpRequest!!.id)
+        val request = helpRequest ?: return
+        val parts = request.name.split(" ")
+        val extraText = getString(R.string.share_app, parts[0], "" + request.id)
         val shareText = getString(R.string.share_via)
-        val shareIntent = Intent()
-        shareIntent.action = Intent.ACTION_SEND
-        shareIntent.type = "text/plain"
-        shareIntent.putExtra(Intent.EXTRA_TEXT, extraText)
+        val shareIntent = Intent().apply {
+            action = Intent.ACTION_SEND
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, extraText)
+        }
         startActivity(Intent.createChooser(shareIntent, shareText))
     }
 
     private fun addOrRemoveFavorite() {
-        if (savedItem == null) {
-            viewModel.addFavorite(binding.helpRequest!!)
+        val currentSaved = savedItem
+        if (currentSaved == null) {
+            helpRequest?.let { viewModel.addFavorite(it) }
         } else {
-            viewModel.removeFavorite(savedItem!!)
+            viewModel.removeFavorite(currentSaved)
         }
     }
 
     private fun addOrRemoveCompleted() {
-        if (completedItem == null) {
+        val currentCompleted = completedItem
+        if (currentCompleted == null) {
             showDialog(R.string.mark_completed_dialog) { viewModel.addCompleted(itemId) }
         } else {
-            showDialog(R.string.remove_completed_dialog) { viewModel.removeCompleted(completedItem!!) }
+            showDialog(R.string.remove_completed_dialog) { viewModel.removeCompleted(currentCompleted) }
         }
     }
 

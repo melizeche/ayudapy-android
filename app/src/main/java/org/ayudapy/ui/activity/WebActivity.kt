@@ -12,9 +12,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.ProgressBar
 import androidx.appcompat.app.AppCompatActivity
-import kotlinx.android.synthetic.main.activity_web.*
-import org.ayudapy.R
-
+import org.ayudapy.databinding.ActivityWebBinding
 
 class WebActivity : AppCompatActivity() {
 
@@ -29,24 +27,26 @@ class WebActivity : AppCompatActivity() {
         }
     }
 
+    private lateinit var binding: ActivityWebBinding
     private lateinit var pageUrl: String
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_web)
-        pageUrl = intent.getStringExtra(PAGE_URL)!!
+        binding = ActivityWebBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        pageUrl = intent.getStringExtra(PAGE_URL) ?: return
         initWebView()
         setWebClient()
-        webView.loadUrl(pageUrl)
+        binding.webView.loadUrl(pageUrl)
     }
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun initWebView() {
-        webView.settings.javaScriptEnabled = true
-        webView.settings.loadWithOverviewMode = true
-        webView.settings.useWideViewPort = true
-        webView.settings.domStorageEnabled = true
-        webView.webViewClient = object : WebViewClient() {
+        binding.webView.settings.javaScriptEnabled = true
+        binding.webView.settings.loadWithOverviewMode = true
+        binding.webView.settings.useWideViewPort = true
+        binding.webView.settings.domStorageEnabled = true
+        binding.webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 return false
             }
@@ -54,16 +54,16 @@ class WebActivity : AppCompatActivity() {
     }
 
     private fun setWebClient() {
-        webView.webChromeClient = object : WebChromeClient() {
+        binding.webView.webChromeClient = object : WebChromeClient() {
 
             override fun onProgressChanged(view: WebView, newProgress: Int) {
                 super.onProgressChanged(view, newProgress)
-                progressBar.progress = newProgress
-                if (newProgress < MAX_PROGRESS && progressBar.visibility == ProgressBar.GONE) {
-                    progressBar.visibility = ProgressBar.VISIBLE
+                binding.progressBar.progress = newProgress
+                if (newProgress < MAX_PROGRESS && binding.progressBar.visibility == ProgressBar.GONE) {
+                    binding.progressBar.visibility = ProgressBar.VISIBLE
                 }
                 if (newProgress == MAX_PROGRESS) {
-                    progressBar.visibility = ProgressBar.GONE
+                    binding.progressBar.visibility = ProgressBar.GONE
                 }
             }
 
@@ -74,11 +74,10 @@ class WebActivity : AppCompatActivity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_BACK && webView.canGoBack()) {
-            webView.goBack()
+        if (keyCode == KeyEvent.KEYCODE_BACK && binding.webView.canGoBack()) {
+            binding.webView.goBack()
             return true
         }
         return super.onKeyDown(keyCode, event)
     }
 }
-
