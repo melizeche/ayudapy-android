@@ -9,16 +9,35 @@ import org.ayudapy.api.HelpRequests
 import org.ayudapy.db.AppDatabase
 import org.ayudapy.db.CompletedItem
 import org.ayudapy.db.SavedItem
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
 
 class HelpRequestsViewModel : ViewModel() {
+
+    companion object {
+        private const val DEFAULT_MONTHS_WINDOW = 6
+    }
 
     private val api = ApiBuilder.build()
     private val dao = AppDatabase.get().appDao()
 
-    fun getHelpRequests(boundary: String): LiveData<HelpRequests> {
+    fun getHelpRequests(boundary: String, months: Int = DEFAULT_MONTHS_WINDOW): LiveData<HelpRequests> {
         val liveData = MutableLiveData<HelpRequests>()
-        api.getHelpRequests(boundary).enqueue(ApiCallback(liveData))
+        api.getHelpRequests(boundary, addedSinceIsoUtc(months)).enqueue(ApiCallback(liveData))
         return liveData
+    }
+
+    private fun addedSinceIsoUtc(monthsAgo: Int): String {
+        val utc = TimeZone.getTimeZone("UTC")
+        val calendar = Calendar.getInstance(utc).apply {
+            add(Calendar.MONTH, -monthsAgo)
+        }
+        val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply {
+            timeZone = utc
+        }
+        return format.format(calendar.time)
     }
 
     fun getSavedItems(): LiveData<List<SavedItem>> {
