@@ -1,122 +1,94 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.chauthai.swipereveallayout.SwipeRevealLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/swipe_layout"
+    android:id="@+id/front_layout"
     android:layout_width="match_parent"
     android:layout_height="100dp"
-    app:dragEdge="right"
-    app:mode="same_level">
+    android:paddingStart="8dp"
+    android:paddingEnd="8dp">
 
-    <FrameLayout
-        android:id="@+id/delete_layout"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:background="@color/red"
-        android:clickable="true"
-        android:focusable="true"
-        android:foreground="?android:attr/selectableItemBackground">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:padding="16dp"
-            android:text="@string/remove"
-            android:textColor="@android:color/white"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-    </FrameLayout>
-
-    <FrameLayout
-        android:id="@+id/front_layout"
+    <androidx.cardview.widget.CardView
+        android:id="@+id/card_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp">
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?android:attr/selectableItemBackground"
+        app:cardCornerRadius="16dp"
+        app:cardUseCompatPadding="true"
+        app:contentPaddingBottom="8dp"
+        app:contentPaddingLeft="16dp"
+        app:contentPaddingRight="16dp"
+        app:contentPaddingTop="8dp">
 
-        <androidx.cardview.widget.CardView
-            android:id="@+id/card_view"
+        <RelativeLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clickable="true"
-            android:focusable="true"
-            android:foreground="?android:attr/selectableItemBackground"
-            app:cardCornerRadius="16dp"
-            app:cardUseCompatPadding="true"
-            app:contentPaddingBottom="8dp"
-            app:contentPaddingLeft="16dp"
-            app:contentPaddingRight="16dp"
-            app:contentPaddingTop="8dp">
+            android:layout_height="match_parent">
 
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
+            <LinearLayout
+                android:id="@+id/llDate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:gravity="center"
+                android:orientation="vertical">
 
-                <LinearLayout
-                    android:id="@+id/llDate"
+                <TextView
+                    android:id="@+id/date_day"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_centerVertical="true"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/date_day"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:includeFontPadding="false"
-                        android:textColor="@color/colorPrimary"
-                        android:textSize="28sp"
-                        android:textStyle="bold"
-                        tools:text="14" />
-
-                    <TextView
-                        android:id="@+id/date_month"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:lineSpacingExtra="0dp"
-                        android:includeFontPadding="false"
-                        android:textColor="@color/pink"
-                        android:textSize="16sp"
-                        tools:text="APR" />
-                </LinearLayout>
-
-                <View
-                    android:id="@+id/view"
-                    android:layout_width="1dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginEnd="16dp"
-                    android:layout_marginBottom="8dp"
-                    android:layout_toEndOf="@id/llDate"
-                    android:background="@color/colorPrimary" />
-
-                <TextView
-                    android:id="@+id/title"
-                    style="@style/TextAppearance.MaterialComponents.Body1"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_toEndOf="@id/view"
-                    android:ellipsize="end"
-                    android:maxLines="1"
+                    android:includeFontPadding="false"
                     android:textColor="@color/colorPrimary"
-                    tools:text="Title" />
+                    android:textSize="28sp"
+                    android:textStyle="bold"
+                    tools:text="14" />
 
                 <TextView
-                    android:id="@+id/message_view"
-                    style="@style/TextAppearance.MaterialComponents.Body2"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_below="@id/title"
-                    android:layout_marginTop="4dp"
-                    android:layout_toEndOf="@id/view"
-                    android:ellipsize="end"
-                    android:maxLines="2"
-                    tools:text="Message" />
+                    android:id="@+id/date_month"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:lineSpacingExtra="0dp"
+                    android:textColor="@color/pink"
+                    android:textSize="16sp"
+                    tools:text="APR" />
+            </LinearLayout>
 
-            </RelativeLayout>
-        </androidx.cardview.widget.CardView>
-    </FrameLayout>
-</com.chauthai.swipereveallayout.SwipeRevealLayout>
+            <View
+                android:id="@+id/view"
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="8dp"
+                android:layout_toEndOf="@id/llDate"
+                android:background="@color/colorPrimary" />
+
+            <TextView
+                android:id="@+id/title"
+                style="@style/TextAppearance.MaterialComponents.Body1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_toEndOf="@id/view"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/colorPrimary"
+                tools:text="Title" />
+
+            <TextView
+                android:id="@+id/message_view"
+                style="@style/TextAppearance.MaterialComponents.Body2"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_below="@id/title"
+                android:layout_marginTop="4dp"
+                android:layout_toEndOf="@id/view"
+                android:ellipsize="end"
+                android:maxLines="2"
+                tools:text="Message" />
+
+        </RelativeLayout>
+    </androidx.cardview.widget.CardView>
+</FrameLayout>
