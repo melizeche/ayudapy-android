@@ -17,21 +17,17 @@ import java.util.TimeZone
 
 class HelpRequestsViewModel : ViewModel() {
 
-    companion object {
-        private const val DEFAULT_MONTHS_WINDOW = 6
-    }
-
     private val api = ApiBuilder.build()
     private val dao = AppDatabase.get().appDao()
     private val _isLoading = MutableLiveData(false)
     val isLoading: LiveData<Boolean> = _isLoading
     private var activeRequests = 0
 
-    fun getHelpRequests(boundary: String, months: Int = DEFAULT_MONTHS_WINDOW): LiveData<HelpRequests> {
+    fun getHelpRequests(boundary: String, maxAgeDays: Int): LiveData<HelpRequests> {
         val liveData = MutableLiveData<HelpRequests>()
         activeRequests++
         _isLoading.value = true
-        api.getHelpRequests(boundary, addedSinceIsoUtc(months)).enqueue(
+        api.getHelpRequests(boundary, addedSinceIsoUtc(maxAgeDays)).enqueue(
             ApiCallback(liveData) {
                 activeRequests = (activeRequests - 1).coerceAtLeast(0)
                 if (activeRequests == 0) {
@@ -57,10 +53,10 @@ class HelpRequestsViewModel : ViewModel() {
         return liveData
     }
 
-    private fun addedSinceIsoUtc(monthsAgo: Int): String {
+    private fun addedSinceIsoUtc(daysAgo: Int): String {
         val utc = TimeZone.getTimeZone("UTC")
         val calendar = Calendar.getInstance(utc).apply {
-            add(Calendar.MONTH, -monthsAgo)
+            add(Calendar.DAY_OF_YEAR, -daysAgo)
         }
         val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply {
             timeZone = utc

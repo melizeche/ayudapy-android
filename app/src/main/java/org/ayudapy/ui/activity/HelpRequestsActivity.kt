@@ -25,9 +25,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.PopupMenu
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.checkSelfPermission
+import androidx.core.content.edit
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.ViewCompat
@@ -39,10 +41,12 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.android.material.snackbar.Snackbar
 import org.ayudapy.R
 import org.ayudapy.api.DonationCenters
 import org.ayudapy.api.HelpRequests
 import org.ayudapy.databinding.ActivityMapBinding
+import org.ayudapy.ui.InAppUpdater
 import org.ayudapy.ui.fragment.DonationCenterFragment
 import org.ayudapy.ui.fragment.HelpRequestFragment
 import org.ayudapy.ui.fragment.SavedItemsFragment
@@ -66,6 +70,16 @@ class HelpRequestsActivity : AppCompatActivity() {
         private const val DEFAULT_ZOOM = 11.0
         private const val USER_LOCATION_ZOOM = 13.0
         private const val MAX_CLUSTER_ZOOM = 17.5
+        private const val PREFS = "map_settings"
+        private const val KEY_MAX_AGE_DAYS = "max_age_days"
+        private const val DEFAULT_MAX_AGE_DAYS = 180
+
+        private val AGE_FILTER_OPTIONS = listOf(
+            7 to R.string.age_filter_week,
+            30 to R.string.age_filter_month,
+            90 to R.string.age_filter_3_months,
+            180 to R.string.age_filter_6_months
+        )
     }
 
     private val locationPermissions = arrayOf(
@@ -90,6 +104,11 @@ class HelpRequestsActivity : AppCompatActivity() {
     private var completedItemIds: List<Int> = emptyList()
     private var menuVisible = true
     private var centerOnNextLocation = false
+    private var maxAgeDays = DEFAULT_MAX_AGE_DAYS
+    private var helpRequestsToken = 0
+    private var updateSnackbar: Snackbar? = null
+
+    private val inAppUpdater = InAppUpdater(this) { showUpdateDownloaded() }
 
     private val locationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
@@ -118,6 +137,7 @@ class HelpRequestsActivity : AppCompatActivity() {
         setContentView(binding.root)
         applySystemBarInsets()
         setUpMenuButtons()
+        setUpAgeFilter()
         setUpMap()
         setUpObservers()
         setupLocationRequest()
@@ -158,6 +178,9 @@ class HelpRequestsActivity : AppCompatActivity() {
             binding.myLocationFab.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 topMargin = baseLocationFabTop + bars.top
             }
+            binding.ageFilterChip.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                topMargin = baseLocationFabTop + bars.top
+            }
             binding.menuFab.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 bottomMargin = baseBottomMargin + bars.bottom
             }
@@ -174,6 +197,46 @@ class HelpRequestsActivity : AppCompatActivity() {
         binding.menuLayout.infoButton.setOnClickListener { InfoActivity.start(this) }
         binding.menuLayout.helpText.setOnClickListener { WebActivity.start(this, "https://ayudapy.org/recibir") }
         binding.menuLayout.favsButton.setOnClickListener { SavedItemsFragment.show(supportFragmentManager) }
+    }
+
+    private fun setUpAgeFilter() {
+        val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+        maxAgeDays = prefs.getInt(KEY_MAX_AGE_DAYS, DEFAULT_MAX_AGE_DAYS)
+            .takeIf { days -> AGE_FILTER_OPTIONS.any { it.first == days } } ?: DEFAULT_MAX_AGE_DAYS
+        updateAgeFilterChip()
+
+        val showMenu = View.OnClickListener { anchor ->
+            val popup = PopupMenu(this, anchor)
+            AGE_FILTER_OPTIONS.forEachIndexed { index, (days, label) ->
+                popup.menu.add(0, days, index, label).isChecked = days == maxAgeDays
+            }
+            popup.menu.setGroupCheckable(0, true, true)
+            popup.setOnMenuItemClickListener { item ->
+                if (item.itemId != maxAgeDays) {
+                    maxAgeDays = item.itemId
+                    prefs.edit { putInt(KEY_MAX_AGE_DAYS, maxAgeDays) }
+                    updateAgeFilterChip()
+                    getHelpRequests()
+                }
+                true
+            }
+            popup.show()
+        }
+        binding.ageFilterChip.setOnClickListener(showMenu)
+        binding.ageFilterChip.setOnCloseIconClickListener(showMenu)
+    }
+
+    private fun updateAgeFilterChip() {
+        val label = AGE_FILTER_OPTIONS.first { it.first == maxAgeDays }.second
+        binding.ageFilterChip.setText(label)
+    }
+
+    private fun showUpdateDownloaded() {
+        if (updateSnackbar?.isShown == true) return
+        updateSnackbar = Snackbar.make(binding.root, R.string.update_downloaded, Snackbar.LENGTH_INDEFINITE)
+            .setAction(R.string.update_restart) { inAppUpdater.completeUpdate() }
+            .setAnchorView(if (menuVisible) binding.menuLayout.root else binding.menuFab)
+            .also { it.show() }
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -349,9 +412,12 @@ class HelpRequestsActivity : AppCompatActivity() {
         val box = binding.map.boundingBox
         if (box.latNorth == box.latSouth || box.lonEast == box.lonWest) return
         val bboxParam = "${box.lonEast},${box.latNorth},${box.lonWest},${box.latSouth}"
-        val liveData = viewModel.getHelpRequests(bboxParam)
+        // ignore responses from requests that were superseded by a newer one
+        val token = ++helpRequestsToken
+        val liveData = viewModel.getHelpRequests(bboxParam, maxAgeDays)
         liveData.observe(this) {
             liveData.removeObservers(this)
+            if (token != helpRequestsToken) return@observe
             helpRequests = it
             showMarkers()
         }

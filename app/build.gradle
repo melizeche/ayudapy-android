@@ -49,6 +49,7 @@ dependencies {
     implementation 'com.google.android.material:material:1.14.0'
     implementation 'org.osmdroid:osmdroid-android:6.1.20'
     implementation 'com.google.android.gms:play-services-location:21.4.0'
+    implementation 'com.google.android.play:app-update:2.1.0'
     implementation 'com.squareup.retrofit2:retrofit:3.0.0'
     implementation 'com.squareup.retrofit2:converter-moshi:3.0.0'
     implementation 'com.squareup.moshi:moshi-kotlin:1.15.2'

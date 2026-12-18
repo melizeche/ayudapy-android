@@ -37,4 +37,10 @@
     <string name="donation_center_badge">Centro de Donaciones</string>
     <string name="schedule_label">Horario</string>
     <string name="source_button">Ver más información</string>
+    <string name="age_filter_week">Última semana</string>
+    <string name="age_filter_month">Último mes</string>
+    <string name="age_filter_3_months">Últimos 3 meses</string>
+    <string name="age_filter_6_months">Últimos 6 meses</string>
+    <string name="update_downloaded">Hay una nueva versión lista para instalar</string>
+    <string name="update_restart">Reiniciar</string>
 </resources>
