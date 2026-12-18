@@ -64,6 +64,7 @@ class HelpRequestsActivity : AppCompatActivity() {
     companion object {
         private val ASUNCION = GeoPoint(-25.2637, -57.5759)
         private const val DEFAULT_ZOOM = 11.0
+        private const val USER_LOCATION_ZOOM = 13.0
         private const val MAX_CLUSTER_ZOOM = 17.5
     }
 
@@ -259,7 +260,7 @@ class HelpRequestsActivity : AppCompatActivity() {
     private fun onLocationResult(location: Location) {
         if (location.latitude in -27.7..-19.2 && location.longitude in -62.7..-54.2) {
             val point = GeoPoint(location.latitude, location.longitude)
-            binding.map.controller.setZoom(16.0)
+            binding.map.controller.setZoom(USER_LOCATION_ZOOM)
             binding.map.controller.setCenter(point)
             getHelpRequests()
         }
@@ -314,13 +315,13 @@ class HelpRequestsActivity : AppCompatActivity() {
         }
         val overlayLocation = myLocationOverlay?.myLocation
         if (overlayLocation != null) {
-            binding.map.controller.animateTo(overlayLocation, 16.0, 400L)
+            binding.map.controller.animateTo(overlayLocation, USER_LOCATION_ZOOM, 400L)
             return
         }
         client.lastLocation
             .addOnSuccessListener { last ->
                 if (last != null) {
-                    binding.map.controller.animateTo(GeoPoint(last.latitude, last.longitude), 16.0, 400L)
+                    binding.map.controller.animateTo(GeoPoint(last.latitude, last.longitude), USER_LOCATION_ZOOM, 400L)
                 } else {
                     fetchCurrentLocation()
                 }
@@ -334,7 +335,7 @@ class HelpRequestsActivity : AppCompatActivity() {
             .addOnSuccessListener { location ->
                 if (location != null) {
                     val point = GeoPoint(location.latitude, location.longitude)
-                    binding.map.controller.animateTo(point, 16.0, 400L)
+                    binding.map.controller.animateTo(point, USER_LOCATION_ZOOM, 400L)
                 } else {
                     Toast.makeText(this, R.string.location_unavailable, Toast.LENGTH_SHORT).show()
                 }
